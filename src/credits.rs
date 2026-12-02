@@ -134,6 +134,15 @@ pub const WIKIDATA: Credit = Credit {
     text: "Official languages of past and present polities (property P37, or P2936 when there is none), for the historical borders colored by language family where Seshat has no data; matched through the Wikidata items Cliopatria names. Snapshot of 2026-11-22.",
 };
 
+pub const ITINERE: Credit = Credit {
+    id: "itinere",
+    name: "Itiner-e",
+    license: "CC BY 4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+    source_url: "https://doi.org/10.5281/zenodo.17122148",
+    text: "Roman roads on the historical map: Itiner-e, the digital atlas of ancient roads (static version 2024; de Soto, Pažout, Brughmans et al. 2025, Scientific Data 12:1731). Simplified to about 450 m; undated roads are shown from 50 to 400 CE.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -179,7 +188,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 18] = [
+pub const ALL: [&Credit; 19] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -197,6 +206,7 @@ pub const ALL: [&Credit; 18] = [
     &GRAMBANK,
     &DPLACE,
     &MERDITH,
+    &ITINERE,
     &NOAA_HAZARDS,
 ];
 

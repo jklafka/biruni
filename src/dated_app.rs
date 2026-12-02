@@ -359,7 +359,12 @@ impl App {
         let actives: Vec<(usize, Vec<usize>)> = key
             .shown
             .iter()
-            .filter_map(|&k| Some((k, self.dated.lines[k].data.as_ref()?.active(year))))
+            .filter_map(|&k| {
+                Some((
+                    k,
+                    dated_lines::shown(self.dated.lines[k].data.as_ref()?, year),
+                ))
+            })
             .collect();
         self.dated.lines_key = Some(key);
         if actives == self.dated.lines_applied {

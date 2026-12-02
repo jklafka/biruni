@@ -98,6 +98,14 @@
       "license": "hyg"
     },
     {
+      "name": "itinere-2024-v13",
+      "url": "https://zenodo.org/api/records/17122148/files/itinere_roads.geojson/content",
+      "version": "static version 2024, v1.3 (2025-09-15)",
+      "sha256": "4f8f5cf99f387bab2c509b1bf50143e9a3117691e316f2f46a9bb1d3d4b1cc34",
+      "size": 78054413,
+      "license": "itinere"
+    },
+    {
       "name": "merdith2021-v124",
       "url": "https://zenodo.org/api/records/13635864/files/Merdith_etal_2021_ESR_v1.2.4.zip/content",
       "version": "1.2.4 (Zenodo 13635864)",

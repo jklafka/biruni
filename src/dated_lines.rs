@@ -33,8 +33,31 @@ pub struct Entry {
     pub credit: &'static Credit,
 }
 
-/// The datasets, in menu order. Empty until the first dataset ships.
-pub const CATALOG: &[Entry] = &[];
+/// The datasets, in menu order.
+pub const CATALOG: &[Entry] = &[Entry {
+    id: "romanroads",
+    file: "lines_roman_roads.bin",
+    title: "Roman roads",
+    // Tags from scripts/convert_itinere.py: 1 main, 2 secondary, 3 hypothetical.
+    styles: &[
+        LineStyle {
+            label: "Main road",
+            color: "#c8553d",
+            width: 2.0,
+        },
+        LineStyle {
+            label: "Secondary road",
+            color: "#e0a458",
+            width: 1.3,
+        },
+        LineStyle {
+            label: "Hypothetical",
+            color: "#a89a84",
+            width: 1.0,
+        },
+    ],
+    credit: &crate::credits::ITINERE,
+}];
 
 /// `#rrggbb` as bytes; white for anything else.
 pub fn rgb(css: &str) -> [u8; 3] {
@@ -55,6 +78,12 @@ pub fn style_of(tag: u32, n: usize) -> usize {
         t if (1..=n).contains(&t) => t - 1,
         _ => 0,
     }
+}
+
+/// The records of a line file that hold in `year`: all of them, not the
+/// 255 that [`Timeline::active`] keeps for the ID raster.
+pub fn shown(t: &Timeline, year: i64) -> Vec<usize> {
+    t.holding(year)
 }
 
 /// The lines of the active records grouped by style (`n` groups, some
@@ -144,6 +173,42 @@ mod tests {
             "the first datasets win"
         );
         assert!(class_budget(&[]).is_empty());
+    }
+
+    #[test]
+    fn catalog_files_are_lines_with_a_style_per_tag() {
+        for e in CATALOG {
+            let path = format!("{}/assets/data/{}", env!("CARGO_MANIFEST_DIR"), e.file);
+            let t = decode(&std::fs::read(&path).expect("catalog file in assets/data")).unwrap();
+            assert_eq!(t.kind, crate::history::Kind::Lines, "{}", e.id);
+            assert!(!t.records.is_empty());
+            // Every segment of the year, past the ID raster's 255 (a bug
+            // once drew only the first 255 roads).
+            let year = t.records[0].from;
+            let all = t
+                .records
+                .iter()
+                .filter(|r| r.from <= year && year <= r.to)
+                .count();
+            assert_eq!(shown(&t, year).len(), all, "{}", e.id);
+            let lines: usize = by_style(&t, &shown(&t, year), e.styles.len())
+                .iter()
+                .map(Vec::len)
+                .sum();
+            assert!(
+                lines >= all.min(t.rings.len()) / 2,
+                "{}: {lines} lines",
+                e.id
+            );
+            for r in &t.records {
+                assert!(
+                    (1..=e.styles.len() as u32).contains(&r.tag),
+                    "{}: tag {}",
+                    e.id,
+                    r.tag
+                );
+            }
+        }
     }
 
     #[test]

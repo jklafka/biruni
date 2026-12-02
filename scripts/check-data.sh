@@ -29,6 +29,7 @@ python3 scripts/test_convert_seshat_languages.py > /dev/null 2>&1 || { python3 s
 python3 scripts/test_fetch_wikidata_languages.py > /dev/null 2>&1 || { python3 scripts/test_fetch_wikidata_languages.py; exit 1; }
 python3 scripts/test_convert_dplace.py > /dev/null 2>&1 || { python3 scripts/test_convert_dplace.py; exit 1; }
 python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/test_convert_merdith.py; exit 1; }
+python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
 # Lockfile schema and license keys only; no network.
 python3 scripts/data_sources.py check > /dev/null || { python3 scripts/data_sources.py check; exit 1; }
 
@@ -70,6 +71,7 @@ for f in assets/data/*; do
   [ "$name" = societies.tsv ] && continue
   [ "$name" = paleo_coastlines.bin ] && continue
   [ "$name" = paleo_rotations.tsv ] && continue
+  [ "$name" = lines_roman_roads.bin ] && continue
   [ -e "$tmp/$name" ] || drift+=("$name (committed but no longer generated)")
 done
 
@@ -159,6 +161,28 @@ if len(data) > 4 << 20:
     problems.append(f"{len(data)} bytes, over 4 MB")
 if problems:
     sys.exit("assets/data/history_borders.bin: " + ", ".join(problems))
+PY
+
+# Roman roads (scripts/convert_itinere.py), from the pinned Itiner-e
+# download, which CI does not fetch: a decodable HIST file of lines, in
+# calendar years, tags 1 to 3 (the styles in src/dated_lines.rs), under 2 MB.
+python3 - <<'PY' || drift+=("lines_roman_roads.bin (see above; rebuild with scripts/convert_itinere.py)")
+import sys
+sys.path.insert(0, "scripts")
+import hist_format as hf
+data = open("assets/data/lines_roman_roads.bin", "rb").read()
+scale, _, names, _, records = hf.decode(data)
+problems = []
+if hf.kind_of(data) != hf.KIND_LINES:
+    problems.append("not a file of lines")
+if scale != hf.SCALE_YEARS:
+    problems.append("not in calendar years")
+if len(records) < 10000 or any(not 1 <= r[5] <= 3 for r in records):
+    problems.append("too few records or a tag outside 1..3")
+if len(data) > 2 << 20:
+    problems.append(f"{len(data)} bytes, over 2 MB")
+if problems:
+    sys.exit("assets/data/lines_roman_roads.bin: " + ", ".join(problems))
 PY
 
 # Constellation figures (scripts/convert_constellations.py), from pinned
