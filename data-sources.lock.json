@@ -98,6 +98,14 @@
       "license": "hyg"
     },
     {
+      "name": "intcal20",
+      "url": "https://intcal.org/curves/intcal20.14c",
+      "version": "IntCal20 (Reimer et al. 2020)",
+      "sha256": "974a66649f2ac8a53e6c99e256b019ac6982f999b12dcf7193162d4c1c09168e",
+      "size": 221617,
+      "license": "intcal20"
+    },
+    {
       "name": "itinere-2024-v13",
       "url": "https://zenodo.org/api/records/17122148/files/itinere_roads.geojson/content",
       "version": "static version 2024, v1.3 (2025-09-15)",
@@ -312,6 +320,14 @@
       "sha256": "7339ee90615232596bbfd67f20c09bbefaef596ab0fdddc45dcb56edc3b98710",
       "size": 50875258,
       "license": "natural-earth"
+    },
+    {
+      "name": "p3k14c-2025-07",
+      "url": "https://raw.githubusercontent.com/people3k/p3k14c/99e893474b601af5e4065d3997eec7d10b108411/inst/p3k14c_scrubbed_fuzzed.csv",
+      "version": "2025.07 (99e8934) p3k14c_scrubbed_fuzzed.csv",
+      "sha256": "5c92b7ae96959bc2924409cf66a8919aac955a4abac5545fad26f3fb209eca0c",
+      "size": 25855422,
+      "license": "p3k14c"
     },
     {
       "name": "pleiades-v41-connections",
