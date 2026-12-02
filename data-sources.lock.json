@@ -58,6 +58,14 @@
       "license": "cliwoc"
     },
     {
+      "name": "darmc-shipwrecks-2013",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/3590067?format=original",
+      "version": "Summary Geodatabase of Shipwrecks AD 1-1500, Status 2013 (DARMC, doi:10.7910/DVN/WG4E6Y v1.0), original .xlsx",
+      "sha256": "623c132dd9ac8bd83afa372efde9273f6703117136128959729ef96053867cdf",
+      "size": 301461,
+      "license": "darmc-shipwrecks"
+    },
+    {
       "name": "dplace-v330-codes",
       "url": "https://raw.githubusercontent.com/D-PLACE/dplace-cldf/6c2008c187a297d1955b41d8ae80d8e31d404f6c/cldf/codes.csv",
       "version": "3.3.0 (dplace-cldf 6c2008c)",

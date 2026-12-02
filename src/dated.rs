@@ -92,6 +92,14 @@ pub const CATALOG: &[Entry] = &[
         credit: &crate::credits::LAOUENAN_PEOPLE,
     },
     Entry {
+        id: "shipwrecks",
+        file: "points_shipwrecks.tsv",
+        title: "Shipwrecks (1 to 1500 CE)",
+        // Amphoras, other pottery, stone and marble, metal and coins, other.
+        colors: &["#e76f51", "#f4a261", "#e9e4d4", "#8ecae6", "#9a9a9a"],
+        credit: &crate::credits::DARMC_SHIPWRECKS,
+    },
+    Entry {
         id: "hazards",
         file: "points_hazards.tsv",
         title: "Earthquakes, eruptions, tsunamis",

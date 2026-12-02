@@ -36,6 +36,7 @@ python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 script
 python3 scripts/test_convert_pleiades.py > /dev/null 2>&1 || { python3 scripts/test_convert_pleiades.py; exit 1; }
 python3 scripts/test_convert_p3k14c.py > /dev/null 2>&1 || { python3 scripts/test_convert_p3k14c.py; exit 1; }
 python3 scripts/test_convert_notable_people.py > /dev/null 2>&1 || { python3 scripts/test_convert_notable_people.py; exit 1; }
+python3 scripts/test_convert_darmc_shipwrecks.py > /dev/null 2>&1 || { python3 scripts/test_convert_darmc_shipwrecks.py; exit 1; }
 # Lockfile schema and license keys only; no network.
 python3 scripts/data_sources.py check > /dev/null || { python3 scripts/data_sources.py check; exit 1; }
 
@@ -85,6 +86,7 @@ for f in assets/data/*; do
   [ "$name" = points_pleiades.tsv ] && continue
   [ "$name" = points_radiocarbon.tsv ] && continue
   [ "$name" = points_people.tsv ] && continue
+  [ "$name" = points_shipwrecks.tsv ] && continue
   [ -e "$tmp/$name" ] || drift+=("$name (committed but no longer generated)")
 done
 
@@ -304,6 +306,26 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/points_radiocarbon.tsv: " + ", ".join(problems))
+PY
+
+# Shipwrecks (scripts/convert_darmc_shipwrecks.py), from the pinned DARMC
+# workbook, which CI does not fetch: decodable dated points in five cargo
+# categories, between 500 BCE and 1700, under 1 MB.
+python3 - <<'PY' || drift+=("points_shipwrecks.tsv (see above; rebuild with scripts/convert_darmc_shipwrecks.py)")
+import sys
+sys.path.insert(0, "scripts")
+import dated_points as dp
+data = open("assets/data/points_shipwrecks.tsv", "rb").read()
+_, _, cats, points = dp.decode(data)
+problems = []
+if len(cats) != 5 or len(points) < 1000:
+    problems.append(f"{len(cats)} categories, {len(points)} points")
+if any(p["from"] < -500 or p["to"] > 1700 for p in points):
+    problems.append("years outside 500 BCE..1700")
+if len(data) > 1 << 20:
+    problems.append(f"{len(data)} bytes, over 1 MB")
+if problems:
+    sys.exit("assets/data/points_shipwrecks.tsv: " + ", ".join(problems))
 PY
 
 # Notable people (scripts/convert_notable_people.py), from the pinned
