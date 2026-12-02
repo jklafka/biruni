@@ -197,6 +197,15 @@ pub const LAOUENAN_PEOPLE: Credit = Credit {
     text: "Notable people at their birthplaces on the historical map: Laouenan, M., Bhargava, P., Eyméoud, J.-B., Gergaud, O., Plique, G. and Wasmer, E., A cross-verified database of notable people, 3500BC-2018AD, Scientific Data 9:290 (2022), cross-verified dataset v2. The most visible people of each century of birth; birthplaces are unverified. Kept in its own file under its share-alike license.",
 };
 
+pub const DARMC_SHIPWRECKS: Credit = Credit {
+    id: "darmc-shipwrecks",
+    name: "DARMC shipwrecks",
+    license: "CC0 1.0 (public domain)",
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/",
+    source_url: "https://doi.org/10.7910/DVN/WG4E6Y",
+    text: "Ancient and medieval shipwrecks on the historical map: McCormick, M. et al., Summary Geodatabase of Shipwrecks AD 1-1500, Status 2013, Digital Atlas of Roman and Medieval Civilizations (DARMC), Harvard University; after A. J. Parker 1992 and later publications. Each wreck shows across its date range; undated wrecks are left out.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -242,7 +251,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 25] = [
+pub const ALL: [&Credit; 26] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -268,6 +277,7 @@ pub const ALL: [&Credit; 25] = [
     &PLEIADES,
     &P3K14C,
     &LAOUENAN_PEOPLE,
+    &DARMC_SHIPWRECKS,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.
