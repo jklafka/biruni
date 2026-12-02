@@ -34,30 +34,65 @@ pub struct Entry {
 }
 
 /// The datasets, in menu order.
-pub const CATALOG: &[Entry] = &[Entry {
-    id: "romanroads",
-    file: "lines_roman_roads.bin",
-    title: "Roman roads",
-    // Tags from scripts/convert_itinere.py: 1 main, 2 secondary, 3 hypothetical.
-    styles: &[
-        LineStyle {
-            label: "Main road",
-            color: "#c8553d",
-            width: 2.0,
-        },
-        LineStyle {
-            label: "Secondary road",
-            color: "#e0a458",
-            width: 1.3,
-        },
-        LineStyle {
-            label: "Hypothetical",
-            color: "#a89a84",
-            width: 1.0,
-        },
-    ],
-    credit: &crate::credits::ITINERE,
-}];
+pub const CATALOG: &[Entry] = &[
+    Entry {
+        id: "romanroads",
+        file: "lines_roman_roads.bin",
+        title: "Roman roads",
+        // Tags from scripts/convert_itinere.py: 1 main, 2 secondary, 3 hypothetical.
+        styles: &[
+            LineStyle {
+                label: "Main road",
+                color: "#c8553d",
+                width: 2.0,
+            },
+            LineStyle {
+                label: "Secondary road",
+                color: "#e0a458",
+                width: 1.3,
+            },
+            LineStyle {
+                label: "Hypothetical",
+                color: "#a89a84",
+                width: 1.0,
+            },
+        ],
+        credit: &crate::credits::ITINERE,
+    },
+    Entry {
+        id: "ships",
+        file: "lines_ship_tracks.bin",
+        title: "Ship tracks (logbooks)",
+        styles: &[
+            LineStyle {
+                label: "Dutch",
+                color: "#f58518",
+                width: 1.2,
+            },
+            LineStyle {
+                label: "British",
+                color: "#e45756",
+                width: 1.2,
+            },
+            LineStyle {
+                label: "Spanish",
+                color: "#eeca3b",
+                width: 1.2,
+            },
+            LineStyle {
+                label: "French",
+                color: "#6fa8dc",
+                width: 1.2,
+            },
+            LineStyle {
+                label: "Other",
+                color: "#bab0ac",
+                width: 1.2,
+            },
+        ],
+        credit: &crate::credits::CLIWOC,
+    },
+];
 
 /// `#rrggbb` as bytes; white for anything else.
 pub fn rgb(css: &str) -> [u8; 3] {

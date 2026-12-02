@@ -30,6 +30,7 @@ python3 scripts/test_fetch_wikidata_languages.py > /dev/null 2>&1 || { python3 s
 python3 scripts/test_convert_dplace.py > /dev/null 2>&1 || { python3 scripts/test_convert_dplace.py; exit 1; }
 python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/test_convert_merdith.py; exit 1; }
 python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
+python3 scripts/test_convert_cliwoc.py > /dev/null 2>&1 || { python3 scripts/test_convert_cliwoc.py; exit 1; }
 python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 scripts/test_convert_reba_cities.py; exit 1; }
 python3 scripts/test_convert_pleiades.py > /dev/null 2>&1 || { python3 scripts/test_convert_pleiades.py; exit 1; }
 python3 scripts/test_convert_p3k14c.py > /dev/null 2>&1 || { python3 scripts/test_convert_p3k14c.py; exit 1; }
@@ -76,6 +77,7 @@ for f in assets/data/*; do
   [ "$name" = paleo_coastlines.bin ] && continue
   [ "$name" = paleo_rotations.tsv ] && continue
   [ "$name" = lines_roman_roads.bin ] && continue
+  [ "$name" = lines_ship_tracks.bin ] && continue
   [ "$name" = points_cities.tsv ] && continue
   [ "$name" = points_pleiades.tsv ] && continue
   [ "$name" = points_radiocarbon.tsv ] && continue
@@ -191,6 +193,29 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/lines_roman_roads.bin: " + ", ".join(problems))
+PY
+
+# Ship tracks (scripts/convert_cliwoc.py), from the pinned CLIWOC Slim
+# GeoPackage, which CI does not fetch: a decodable HIST file of lines, in
+# calendar years from 1662 to 1859, tags 1 to 5 (the nations in
+# src/dated_lines.rs), under 2 MB.
+python3 - <<'PY' || drift+=("lines_ship_tracks.bin (see above; rebuild with scripts/convert_cliwoc.py)")
+import sys
+sys.path.insert(0, "scripts")
+import hist_format as hf
+data = open("assets/data/lines_ship_tracks.bin", "rb").read()
+scale, _, names, _, records = hf.decode(data)
+problems = []
+if hf.kind_of(data) != hf.KIND_LINES or scale != hf.SCALE_YEARS:
+    problems.append("not lines in calendar years")
+if len(records) < 3000 or any(not 1 <= r[5] <= 5 for r in records):
+    problems.append("too few records or a tag outside 1..5")
+if min(r[1] for r in records) < 1600 or max(r[2] for r in records) > 1900:
+    problems.append("years outside 1600..1900")
+if len(data) > 2 << 20:
+    problems.append(f"{len(data)} bytes, over 2 MB")
+if problems:
+    sys.exit("assets/data/lines_ship_tracks.bin: " + ", ".join(problems))
 PY
 
 # Historical cities (scripts/convert_reba_cities.py), from the pinned
