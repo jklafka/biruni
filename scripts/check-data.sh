@@ -31,6 +31,7 @@ python3 scripts/test_convert_dplace.py > /dev/null 2>&1 || { python3 scripts/tes
 python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/test_convert_merdith.py; exit 1; }
 python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
 python3 scripts/test_convert_cliwoc.py > /dev/null 2>&1 || { python3 scripts/test_convert_cliwoc.py; exit 1; }
+python3 scripts/test_convert_awmc.py > /dev/null 2>&1 || { python3 scripts/test_convert_awmc.py; exit 1; }
 python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 scripts/test_convert_reba_cities.py; exit 1; }
 python3 scripts/test_convert_pleiades.py > /dev/null 2>&1 || { python3 scripts/test_convert_pleiades.py; exit 1; }
 python3 scripts/test_convert_p3k14c.py > /dev/null 2>&1 || { python3 scripts/test_convert_p3k14c.py; exit 1; }
@@ -78,6 +79,8 @@ for f in assets/data/*; do
   [ "$name" = paleo_rotations.tsv ] && continue
   [ "$name" = lines_roman_roads.bin ] && continue
   [ "$name" = lines_ship_tracks.bin ] && continue
+  [ "$name" = lines_awmc_works.bin ] && continue
+  [ "$name" = lines_roman_provinces.bin ] && continue
   [ "$name" = points_cities.tsv ] && continue
   [ "$name" = points_pleiades.tsv ] && continue
   [ "$name" = points_radiocarbon.tsv ] && continue
@@ -216,6 +219,31 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/lines_ship_tracks.bin: " + ", ".join(problems))
+PY
+
+# AWMC's aqueducts, canals and walls and Roman provinces
+# (scripts/convert_awmc.py), from the pinned GeoJSON, which CI does not
+# fetch: decodable HIST files of lines in calendar years, within the
+# Barrington periods (750 BCE to 640 CE), tags in the styles of
+# src/dated_lines.rs, under 1 MB.
+python3 - <<'PY' || drift+=("lines_awmc_works.bin or lines_roman_provinces.bin (see above; rebuild with scripts/convert_awmc.py)")
+import sys
+sys.path.insert(0, "scripts")
+import hist_format as hf
+problems = []
+for name, tags, least in (("lines_awmc_works.bin", 3, 300), ("lines_roman_provinces.bin", 2, 100)):
+    data = open("assets/data/" + name, "rb").read()
+    scale, _, _, _, records = hf.decode(data)
+    if hf.kind_of(data) != hf.KIND_LINES or scale != hf.SCALE_YEARS:
+        problems.append(f"{name}: not lines in calendar years")
+    if len(records) < least or any(not 1 <= r[5] <= tags for r in records):
+        problems.append(f"{name}: too few records or a tag outside 1..{tags}")
+    if any(r[1] < -750 or r[2] > 640 for r in records):
+        problems.append(f"{name}: years outside 750 BCE..640 CE")
+    if len(data) > 1 << 20:
+        problems.append(f"{name}: {len(data)} bytes, over 1 MB")
+if problems:
+    sys.exit(", ".join(problems))
 PY
 
 # Historical cities (scripts/convert_reba_cities.py), from the pinned

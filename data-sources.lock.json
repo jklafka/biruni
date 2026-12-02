@@ -2,6 +2,46 @@
   "version": 1,
   "sources": [
     {
+      "name": "awmc-aqueducts",
+      "url": "https://raw.githubusercontent.com/AWMC/geodata/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/aqueducts/aqueducts.geojson",
+      "version": "AWMC geodata, commit 7ecf8bc (2024-04-22), aqueducts.geojson",
+      "sha256": "c220f56244174e59f9953ab5470eac82227c16d53f5d4be5cf39d78d41e06119",
+      "size": 392073,
+      "license": "awmc"
+    },
+    {
+      "name": "awmc-canals",
+      "url": "https://raw.githubusercontent.com/AWMC/geodata/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/canals/canals.geojson",
+      "version": "AWMC geodata, commit 7ecf8bc (2024-04-22), canals.geojson",
+      "sha256": "aedd92753ad8a1da0f5927b01c3daf91aeefd4bfd155d5d77ea07177d41c5f5e",
+      "size": 47245,
+      "license": "awmc"
+    },
+    {
+      "name": "awmc-provinces-200",
+      "url": "https://raw.githubusercontent.com/AWMC/geodata/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/political_shading/roman_empire_ce_200_provinces/roman_empire_ce_200_provinces.geojson",
+      "version": "AWMC geodata, commit 7ecf8bc (2024-04-22), roman_empire_ce_200_provinces.geojson",
+      "sha256": "62789827619f774997aa494c0f3b0b985e761b0308786e02bcc35e5644bab11b",
+      "size": 226326,
+      "license": "awmc"
+    },
+    {
+      "name": "awmc-provinces-diocletian",
+      "url": "https://raw.githubusercontent.com/AWMC/geodata/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/political_shading/roman_empire_provinces%20post_diocletian/roman_empire_provinces%20post_diocletian.geojson",
+      "version": "AWMC geodata, commit 7ecf8bc (2024-04-22), roman_empire_provinces post_diocletian.geojson",
+      "sha256": "8e2a1743efc937e1a1c93b35d490ac19bacc07454909c89c0f7cbd3ac83605c1",
+      "size": 155484,
+      "license": "awmc"
+    },
+    {
+      "name": "awmc-walls",
+      "url": "https://raw.githubusercontent.com/AWMC/geodata/7ecf8bccea2efe1e1e9df2daf6001942de73fb87/Cultural-Data/walls/walls.geojson",
+      "version": "AWMC geodata, commit 7ecf8bc (2024-04-22), walls.geojson",
+      "sha256": "eb4bbd61b3d34e3caaed6e1f0b15a4bad8df7f708011f93a41e82506a44fd235",
+      "size": 71483,
+      "license": "awmc"
+    },
+    {
       "name": "cliopatria-v021",
       "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/cliopatria/5f433377139a6eeaeacbdc894b70f8805b72c8b5/cliopatria.geojson.zip",
       "version": "0.2.1 (5f43337)",

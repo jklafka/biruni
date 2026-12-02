@@ -143,6 +143,15 @@ pub const CLIWOC: Credit = Credit {
     text: "Ship tracks on the historical map: daily noon positions from Dutch, British, Spanish, French and other logbooks, 1662 to 1855, of the Climatological Database for the World's Oceans (CLIWOC 2.1, García-Herrera et al., doi:10.1594/PANGAEA.743343, CC BY 3.0), as packed in CLIWOC Slim and Routes (figshare, CC BY 4.0). Split into voyages, simplified; each stays up four years after it ends.",
 };
 
+pub const AWMC: Credit = Credit {
+    id: "awmc",
+    name: "Ancient World Mapping Center",
+    license: "ODbL 1.0",
+    license_url: "https://opendatacommons.org/licenses/odbl/1-0/",
+    source_url: "https://github.com/AWMC/geodata",
+    text: "Aqueducts, canals and walls, and the borders of Roman provinces in 200 CE and after Diocletian, on the historical map: Ancient World Mapping Center, University of North Carolina at Chapel Hill, geodata (2024). Dated by the Barrington Atlas periods AWMC marks; simplified to about 450 m. Kept in their own files under the database's share-alike license.",
+};
+
 pub const ITINERE: Credit = Credit {
     id: "itinere",
     name: "Itiner-e",
@@ -233,7 +242,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 24] = [
+pub const ALL: [&Credit; 25] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -253,6 +262,7 @@ pub const ALL: [&Credit; 24] = [
     &MERDITH,
     &ITINERE,
     &CLIWOC,
+    &AWMC,
     &NOAA_HAZARDS,
     &REBA_CITIES,
     &PLEIADES,

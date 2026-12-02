@@ -27,7 +27,7 @@ uniform sampler2D u_ids;      // R8 country IDs (id / 255), 0 = none; fetched, n
 uniform sampler2D u_idsDetail; // R8 country IDs of a lon/lat window around a close view (src/id_detail.rs)
 uniform vec4 u_idWin;         // that window in u/v: u0, v0, du, dv; dv = 0 when there is none
 uniform vec4 u_idColor[64];   // fill index of country ID i (political color or theme class): u_idColor[i / 4][i % 4]
-uniform vec3 u_lineColors[8];  // overlay line classes 1..8 (render::LineClass), the line target's B and A
+uniform vec3 u_lineColors[16];  // overlay line classes 1..16 (render::LineClass), the line target's B and A
 uniform vec3 u_densityRamp[5]; // population density (u_layer 6): color stops, low to high (view::DENSITY_RAMP)
 uniform vec3 u_theme[12];      // thematic layers (u_layer >= 3): color of class i, class 7 = no data (see thematic.rs); or the fill palette (u_fillTheme)
 uniform int u_fillTheme;      // 1 = political fills take u_theme instead of PALETTE (history by language family, history_lang.rs)
@@ -493,7 +493,7 @@ void main() {
     // (1..8, 0 for none) in A, each class its color.
     int lineClass = int(lnAll.a * 255.0 + 0.5);
     if (lineClass > 0) {
-        col = mix(col, u_lineColors[min(lineClass, 8) - 1], lnAll.b * 0.9);
+        col = mix(col, u_lineColors[min(lineClass, 16) - 1], lnAll.b * 0.9);
     }
 
     // Soft key light from the upper left of the camera plus ocean glint.

@@ -26,8 +26,13 @@ const LINE_FRAG_SRC: &str = include_str!(concat!(env!("OUT_DIR"), "/shaders/line
 pub const THEME_SLOTS: usize = 12;
 const COAST_WIDTH: f32 = 1.0;
 const BORDER_WIDTH: f32 = 1.25;
-/// Most classes of overlay lines (the line target's alpha holds 1..=8).
-pub const MAX_LINE_CLASSES: usize = 8;
+/// Most classes of overlay lines (the line target's alpha holds 1..=16;
+/// `u_lineColors` in `globe.frag` has as many entries).
+pub const MAX_LINE_CLASSES: usize = 16;
+const _: () = assert!(
+    MAX_LINE_CLASSES <= 255,
+    "the class is a byte of the line target"
+);
 
 /// One class of overlay lines (the historical map's dated roads, rivers,
 /// routes): its geometry, color and width in CSS pixels.
@@ -2352,6 +2357,12 @@ mod tests {
         assert!(FRAG_SRC.contains(&format!("u_theme[{THEME_SLOTS}]")));
         assert!((crate::thematic::NO_DATA as usize) < THEME_SLOTS);
         assert_eq!(crate::history_lang::SLOTS, THEME_SLOTS);
+    }
+
+    #[test]
+    fn line_classes_match_the_shader() {
+        assert!(FRAG_SRC.contains(&format!("u_lineColors[{MAX_LINE_CLASSES}]")));
+        assert!(FRAG_SRC.contains(&format!("min(lineClass, {MAX_LINE_CLASSES})")));
     }
 
     fn fill_cam(proj: Projection, lat: f64, lon: f64, km: f64, w: f64, h: f64) -> Camera {
