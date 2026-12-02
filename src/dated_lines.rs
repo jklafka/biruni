@@ -92,6 +92,47 @@ pub const CATALOG: &[Entry] = &[
         ],
         credit: &crate::credits::CLIWOC,
     },
+    Entry {
+        id: "waterworks",
+        file: "lines_awmc_works.bin",
+        title: "Aqueducts, canals, walls",
+        styles: &[
+            LineStyle {
+                label: "Aqueduct",
+                color: "#4fc3f7",
+                width: 1.6,
+            },
+            LineStyle {
+                label: "Canal",
+                color: "#3f88e8",
+                width: 1.6,
+            },
+            LineStyle {
+                label: "Wall",
+                color: "#f472b6",
+                width: 2.0,
+            },
+        ],
+        credit: &crate::credits::AWMC,
+    },
+    Entry {
+        id: "provinces",
+        file: "lines_roman_provinces.bin",
+        title: "Roman provinces",
+        styles: &[
+            LineStyle {
+                label: "Provinces of 200 CE",
+                color: "#f2e6c9",
+                width: 1.2,
+            },
+            LineStyle {
+                label: "Provinces after Diocletian",
+                color: "#e8c9f2",
+                width: 1.2,
+            },
+        ],
+        credit: &crate::credits::AWMC,
+    },
 ];
 
 /// `#rrggbb` as bytes; white for anything else.
@@ -201,9 +242,14 @@ mod tests {
 
     #[test]
     fn classes_run_out_in_catalog_order() {
+        let styles: usize = CATALOG.iter().map(|e| e.styles.len()).sum();
+        assert!(
+            styles <= MAX_LINE_CLASSES,
+            "every dataset can be on at once"
+        );
         assert_eq!(class_budget(&[3, 2]), [3, 2]);
         assert_eq!(
-            class_budget(&[5, 5, 5]),
+            class_budget(&[5, MAX_LINE_CLASSES, 5]),
             [5, MAX_LINE_CLASSES - 5, 0],
             "the first datasets win"
         );
