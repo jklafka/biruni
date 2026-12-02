@@ -342,6 +342,14 @@
       #year-note, #age-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       /* Narrow panels: the source note gives way to the play controls. */
       @media (max-width: 520px) { #year-note, #age-note { display: none; } #year-row button, #age-row button { min-width: 36px; padding: 0 5px; } }
+      /* With the Points button the first row has no room for the slider on a
+         phone: it gets a row of its own, and panels above move up to match. */
+      @media (max-width: 520px) {
+        #years:has(#year-points:not([hidden])) { grid-template-columns: auto 1fr auto auto; }
+        #years:has(#year-points:not([hidden])) #year-range { grid-column: 1 / -1; order: 1; }
+        #years:has(#year-points:not([hidden])) #year-row { order: 2; }
+        body.history-on:not(.view-space):has(#year-points:not([hidden])) { --scrub: 136px; }
+      }
       /* The historical view has no terminator, layer picker or country panel. */
       body.history-on #scrubber, body.history-on #sun-toggle, body.history-on #layers,
       body.history-on:not(.history-lang):not(.history-points) #legend, body.history-on #country-info { display: none !important; }

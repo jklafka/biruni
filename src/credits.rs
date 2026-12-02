@@ -134,6 +134,15 @@ pub const WIKIDATA: Credit = Credit {
     text: "Official languages of past and present polities (property P37, or P2936 when there is none), for the historical borders colored by language family where Seshat has no data; matched through the Wikidata items Cliopatria names. Snapshot of 2026-11-22.",
 };
 
+pub const NOAA_HAZARDS: Credit = Credit {
+    id: "noaa-ncei-hazards",
+    name: "NOAA NCEI natural hazards databases",
+    license: "US government work (public domain)",
+    license_url: "https://www.usa.gov/government-copyright",
+    source_url: "https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes",
+    text: "Earthquakes, volcanic eruptions and tsunamis on the historical map, from the NCEI/WDS Global Significant Earthquake Database (doi:10.7289/V5TD9V7K), Significant Volcanic Eruptions Database (doi:10.7289/V5JW8BSH) and Global Historical Tsunami Database (doi:10.7289/V5PN93H7), NOAA National Centers for Environmental Information. Snapshot of 2026-12-01.",
+};
+
 pub const GLOTTOLOG: Credit = Credit {
     id: "glottolog",
     name: "Glottolog 5.4",
@@ -170,7 +179,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 17] = [
+pub const ALL: [&Credit; 18] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -188,6 +197,7 @@ pub const ALL: [&Credit; 17] = [
     &GRAMBANK,
     &DPLACE,
     &MERDITH,
+    &NOAA_HAZARDS,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.

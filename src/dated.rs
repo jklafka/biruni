@@ -56,8 +56,15 @@ pub struct Entry {
     pub credit: &'static Credit,
 }
 
-/// The datasets, in menu order. Empty until the first dataset ships.
-pub const CATALOG: &[Entry] = &[];
+/// The datasets, in menu order.
+pub const CATALOG: &[Entry] = &[Entry {
+    id: "hazards",
+    file: "points_hazards.tsv",
+    title: "Earthquakes, eruptions, tsunamis",
+    // Earthquake, volcanic eruption, tsunami.
+    colors: &["#e6194b", "#f58231", "#42d4f4"],
+    credit: &crate::credits::NOAA_HAZARDS,
+}];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Point {
@@ -642,6 +649,19 @@ mod tests {
         let rome = p.iter().find(|p| p.name == "Rome").unwrap();
         assert_eq!(rome.country, "Tiny places · 753 BCE – 476");
         assert_eq!(rome.kind, crate::search::Kind::Dated);
+    }
+
+    #[test]
+    fn catalog_files_parse_with_a_color_per_category() {
+        for e in CATALOG {
+            let path = format!("{}/assets/data/{}", env!("CARGO_MANIFEST_DIR"), e.file);
+            let text = std::fs::read_to_string(&path).expect("catalog file in assets/data");
+            let d = parse(&text).unwrap();
+            assert_eq!(d.categories.len(), e.colors.len(), "{}", e.id);
+            let lines = text.lines().filter(|l| l.starts_with("P\t")).count();
+            assert_eq!(d.points.len(), lines, "{}: no point skipped", e.id);
+            assert!(!d.points.is_empty());
+        }
     }
 
     #[test]
