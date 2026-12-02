@@ -100,6 +100,14 @@ pub const CATALOG: &[Entry] = &[
         credit: &crate::credits::DARMC_SHIPWRECKS,
     },
     Entry {
+        id: "events",
+        file: "points_events.tsv",
+        title: "Battles, sieges, treaties",
+        // Battle, siege, treaty.
+        colors: &["#d62728", "#ff7f0e", "#17becf"],
+        credit: &crate::credits::WIKIDATA_EVENTS,
+    },
+    Entry {
         id: "hazards",
         file: "points_hazards.tsv",
         title: "Earthquakes, eruptions, tsunamis",
