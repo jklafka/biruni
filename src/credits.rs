@@ -170,6 +170,15 @@ pub const P3K14C: Credit = Credit {
     text: "Radiocarbon-dated sites on the historical map: p3k14c, a synthetic global database of archaeological radiocarbon dates (Bird et al. 2022, Scientific Data 9:27; R package release 2025.07, public data with North American locations blurred). Calibrated with IntCal20 (Reimer et al. 2020, Radiocarbon 62) at 2 sigma.",
 };
 
+pub const LAOUENAN_PEOPLE: Credit = Credit {
+    id: "laouenan2022",
+    name: "A Brief History of Human Time (notable people)",
+    license: "CC BY-NC-SA 4.0",
+    license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    source_url: "https://doi.org/10.21410/7E4/RDAG3O",
+    text: "Notable people at their birthplaces on the historical map: Laouenan, M., Bhargava, P., Eyméoud, J.-B., Gergaud, O., Plique, G. and Wasmer, E., A cross-verified database of notable people, 3500BC-2018AD, Scientific Data 9:290 (2022), cross-verified dataset v2. The most visible people of each century of birth; birthplaces are unverified. Kept in its own file under its share-alike license.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -215,7 +224,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 22] = [
+pub const ALL: [&Credit; 23] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -238,6 +247,7 @@ pub const ALL: [&Credit; 22] = [
     &REBA_CITIES,
     &PLEIADES,
     &P3K14C,
+    &LAOUENAN_PEOPLE,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.
