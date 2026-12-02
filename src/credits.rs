@@ -134,6 +134,15 @@ pub const WIKIDATA: Credit = Credit {
     text: "Official languages of past and present polities (property P37, or P2936 when there is none), for the historical borders colored by language family where Seshat has no data; matched through the Wikidata items Cliopatria names. Snapshot of 2026-11-22.",
 };
 
+pub const CLIWOC: Credit = Credit {
+    id: "cliwoc",
+    name: "CLIWOC ship logbooks",
+    license: "CC BY 3.0 (CLIWOC 2.1), CC BY 4.0 (CLIWOC Slim)",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+    source_url: "https://doi.org/10.6084/m9.figshare.11941224.v1",
+    text: "Ship tracks on the historical map: daily noon positions from Dutch, British, Spanish, French and other logbooks, 1662 to 1855, of the Climatological Database for the World's Oceans (CLIWOC 2.1, García-Herrera et al., doi:10.1594/PANGAEA.743343, CC BY 3.0), as packed in CLIWOC Slim and Routes (figshare, CC BY 4.0). Split into voyages, simplified; each stays up four years after it ends.",
+};
+
 pub const ITINERE: Credit = Credit {
     id: "itinere",
     name: "Itiner-e",
@@ -224,7 +233,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 23] = [
+pub const ALL: [&Credit; 24] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -243,6 +252,7 @@ pub const ALL: [&Credit; 23] = [
     &DPLACE,
     &MERDITH,
     &ITINERE,
+    &CLIWOC,
     &NOAA_HAZARDS,
     &REBA_CITIES,
     &PLEIADES,

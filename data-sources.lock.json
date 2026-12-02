@@ -10,6 +10,14 @@
       "license": "cliopatria"
     },
     {
+      "name": "cliwoc-slim-v1",
+      "url": "https://ndownloader.figshare.com/files/21940248",
+      "version": "CLIWOC Slim and Routes v1 (doi:10.6084/m9.figshare.11941224.v1), cliwoc_slim.geopackage, from CLIWOC 2.1",
+      "sha256": "688bd26cb8cf3fce5ef870afdfe1eb98543f43844d554481bf00346fb1a3d90f",
+      "size": 36696064,
+      "license": "cliwoc"
+    },
+    {
       "name": "dplace-v330-codes",
       "url": "https://raw.githubusercontent.com/D-PLACE/dplace-cldf/6c2008c187a297d1955b41d8ae80d8e31d404f6c/cldf/codes.csv",
       "version": "3.3.0 (dplace-cldf 6c2008c)",
