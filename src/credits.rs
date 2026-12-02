@@ -143,6 +143,15 @@ pub const ITINERE: Credit = Credit {
     text: "Roman roads on the historical map: Itiner-e, the digital atlas of ancient roads (static version 2024; de Soto, Pažout, Brughmans et al. 2025, Scientific Data 12:1731). Simplified to about 450 m; undated roads are shown from 50 to 400 CE.",
 };
 
+pub const NOAA_HAZARDS: Credit = Credit {
+    id: "noaa-ncei-hazards",
+    name: "NOAA NCEI natural hazards databases",
+    license: "US government work (public domain)",
+    license_url: "https://www.usa.gov/government-copyright",
+    source_url: "https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes",
+    text: "Earthquakes, volcanic eruptions and tsunamis on the historical map, from the NCEI/WDS Global Significant Earthquake Database (doi:10.7289/V5TD9V7K), Significant Volcanic Eruptions Database (doi:10.7289/V5JW8BSH) and Global Historical Tsunami Database (doi:10.7289/V5PN93H7), NOAA National Centers for Environmental Information. Snapshot of 2026-12-01.",
+};
+
 pub const GLOTTOLOG: Credit = Credit {
     id: "glottolog",
     name: "Glottolog 5.4",
@@ -179,7 +188,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 18] = [
+pub const ALL: [&Credit; 19] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -198,6 +207,7 @@ pub const ALL: [&Credit; 18] = [
     &DPLACE,
     &MERDITH,
     &ITINERE,
+    &NOAA_HAZARDS,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.

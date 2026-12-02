@@ -8,6 +8,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 python3 scripts/convert_geojson.py data-src "$tmp" > /dev/null
+# The hazards points, from the committed NOAA snapshot (scripts/fetch_noaa_hazards.py).
+python3 scripts/convert_noaa_hazards.py data-src/noaa_hazards.tsv "$tmp/points_hazards.tsv" 2> /dev/null
 python3 scripts/test_frame_box.py > /dev/null 2>&1 || { python3 scripts/test_frame_box.py; exit 1; }
 python3 scripts/test_hash_data.py > /dev/null 2>&1 || { python3 scripts/test_hash_data.py; exit 1; }
 python3 scripts/test_data_sources.py > /dev/null 2>&1 || { python3 scripts/test_data_sources.py; exit 1; }
@@ -19,6 +21,7 @@ python3 scripts/test_convert_constellations.py > /dev/null 2>&1 || { python3 scr
 python3 scripts/test_fetch_space.py > /dev/null 2>&1 || { python3 scripts/test_fetch_space.py; exit 1; }
 python3 scripts/test_hist_format.py > /dev/null 2>&1 || { python3 scripts/test_hist_format.py; exit 1; }
 python3 scripts/test_dated_points.py > /dev/null 2>&1 || { python3 scripts/test_dated_points.py; exit 1; }
+python3 scripts/test_noaa_hazards.py > /dev/null 2>&1 || { python3 scripts/test_noaa_hazards.py; exit 1; }
 python3 scripts/test_make_population_density.py > /dev/null 2>&1 || { python3 scripts/test_make_population_density.py; exit 1; }
 python3 scripts/test_convert_cliopatria.py > /dev/null 2>&1 || { python3 scripts/test_convert_cliopatria.py; exit 1; }
 python3 scripts/test_convert_glottolog.py > /dev/null 2>&1 || { python3 scripts/test_convert_glottolog.py; exit 1; }
