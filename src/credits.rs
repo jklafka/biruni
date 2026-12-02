@@ -152,6 +152,15 @@ pub const REBA_CITIES: Credit = Credit {
     text: "Cities and their populations on the historical map: Reba, M., Reitsma, F. and Seto, K. C., Spatializing 6,000 years of global urbanization from 3700 BC to AD 2000, Scientific Data 3:160034 (2016), geocoding the estimates of Tertius Chandler (Four Thousand Years of Urban Growth, 1987) and George Modelski (World Cities: -3000 to 2000, 2003). A city is shown from each estimate until its next one (at most 300 years later) or for 50 years.",
 };
 
+pub const PLEIADES: Credit = Credit {
+    id: "pleiades",
+    name: "Pleiades",
+    license: "CC BY 3.0",
+    license_url: "https://creativecommons.org/licenses/by/3.0/",
+    source_url: "https://pleiades.stoa.org",
+    text: "Ancient places on the historical map: Pleiades, a gazetteer of past places, by the Institute for the Study of the Ancient World (NYU) and its contributors (GIS data, release 4.1, 2025). Places, their types and the years of their locations and names; modern names and regions left out.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -197,7 +206,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 20] = [
+pub const ALL: [&Credit; 21] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -218,6 +227,7 @@ pub const ALL: [&Credit; 20] = [
     &ITINERE,
     &NOAA_HAZARDS,
     &REBA_CITIES,
+    &PLEIADES,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.

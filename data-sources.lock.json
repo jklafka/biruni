@@ -314,6 +314,62 @@
       "license": "natural-earth"
     },
     {
+      "name": "pleiades-v41-connections",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/connections.csv",
+      "version": "v4.1 (b6a6790) connections.csv",
+      "sha256": "51e3f71c813b1132d9ef35f7dc2a0b9dea9cb9d5d95068e0b5f50e7e8925f1c3",
+      "size": 2535616,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-location-points",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/location_points.csv",
+      "version": "v4.1 (b6a6790) location_points.csv",
+      "sha256": "20edc5ef9748354fe917a17ba949a17c7af8cc593e07522926924eada64d080d",
+      "size": 9408267,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-location-polygons",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/location_polygons.csv",
+      "version": "v4.1 (b6a6790) location_polygons.csv",
+      "sha256": "4946c2e5be47797c5e80dffba66c26e40fd2be94e4677c770d1f82ddac124452",
+      "size": 1373849,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-names",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/names.csv",
+      "version": "v4.1 (b6a6790) names.csv",
+      "sha256": "04716712d78dce2b43c9d093ba908d8397ee17496ffec8644e84a4bad1dac02d",
+      "size": 8481492,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-place-types",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/place_types.csv",
+      "version": "v4.1 (b6a6790) place_types.csv",
+      "sha256": "bfa08923af4ef739d5c54de7ce7434f87d332837b841fd6661a3e99272fc077b",
+      "size": 30430,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-places",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/places.csv",
+      "version": "v4.1 (b6a6790) places.csv",
+      "sha256": "5dd09b1a92c53e50cb9962bab44df12c5f0b7b683d4f228367d843637cfe5a59",
+      "size": 16048687,
+      "license": "pleiades"
+    },
+    {
+      "name": "pleiades-v41-places-place-types",
+      "url": "https://raw.githubusercontent.com/isawnyu/pleiades.datasets/b6a6790f71c45e4a4ef60fce296c506f28f458bf/data/gis/places_place_types.csv",
+      "version": "v4.1 (b6a6790) places_place_types.csv",
+      "sha256": "846acc52098771ead0ee673bf92e8304906389fc681c1750107f28d584e09d24",
+      "size": 922188,
+      "license": "pleiades"
+    },
+    {
       "name": "reba2016-chandler",
       "url": "https://ndownloader.figshare.com/files/5407640",
       "version": "chandlerV2.csv (figshare 10.6084/m9.figshare.2059494 v3)",
