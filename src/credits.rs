@@ -143,6 +143,15 @@ pub const ITINERE: Credit = Credit {
     text: "Roman roads on the historical map: Itiner-e, the digital atlas of ancient roads (static version 2024; de Soto, Pažout, Brughmans et al. 2025, Scientific Data 12:1731). Simplified to about 450 m; undated roads are shown from 50 to 400 CE.",
 };
 
+pub const REBA_CITIES: Credit = Credit {
+    id: "reba2016",
+    name: "Historical urban populations (Reba, Reitsma and Seto 2016)",
+    license: "CC BY 4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+    source_url: "https://doi.org/10.1038/sdata.2016.34",
+    text: "Cities and their populations on the historical map: Reba, M., Reitsma, F. and Seto, K. C., Spatializing 6,000 years of global urbanization from 3700 BC to AD 2000, Scientific Data 3:160034 (2016), geocoding the estimates of Tertius Chandler (Four Thousand Years of Urban Growth, 1987) and George Modelski (World Cities: -3000 to 2000, 2003). A city is shown from each estimate until its next one (at most 300 years later) or for 50 years.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -188,7 +197,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 19] = [
+pub const ALL: [&Credit; 20] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -208,6 +217,7 @@ pub const ALL: [&Credit; 19] = [
     &MERDITH,
     &ITINERE,
     &NOAA_HAZARDS,
+    &REBA_CITIES,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.

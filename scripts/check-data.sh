@@ -30,6 +30,7 @@ python3 scripts/test_fetch_wikidata_languages.py > /dev/null 2>&1 || { python3 s
 python3 scripts/test_convert_dplace.py > /dev/null 2>&1 || { python3 scripts/test_convert_dplace.py; exit 1; }
 python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/test_convert_merdith.py; exit 1; }
 python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
+python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 scripts/test_convert_reba_cities.py; exit 1; }
 # Lockfile schema and license keys only; no network.
 python3 scripts/data_sources.py check > /dev/null || { python3 scripts/data_sources.py check; exit 1; }
 
@@ -72,6 +73,7 @@ for f in assets/data/*; do
   [ "$name" = paleo_coastlines.bin ] && continue
   [ "$name" = paleo_rotations.tsv ] && continue
   [ "$name" = lines_roman_roads.bin ] && continue
+  [ "$name" = points_cities.tsv ] && continue
   [ -e "$tmp/$name" ] || drift+=("$name (committed but no longer generated)")
 done
 
@@ -183,6 +185,26 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/lines_roman_roads.bin: " + ", ".join(problems))
+PY
+
+# Historical cities (scripts/convert_reba_cities.py), from the pinned
+# figshare tables, which CI does not fetch: decodable dated points, one
+# category, 3700 BCE to 2024, under 2 MB.
+python3 - <<'PY' || drift+=("points_cities.tsv (see above; rebuild with scripts/convert_reba_cities.py)")
+import sys
+sys.path.insert(0, "scripts")
+import dated_points as dp
+data = open("assets/data/points_cities.tsv", "rb").read()
+_, _, cats, points = dp.decode(data)
+problems = []
+if len(cats) != 1 or len(points) < 5000:
+    problems.append(f"{len(cats)} categories, {len(points)} points")
+if (min(p["from"] for p in points), max(p["to"] for p in points)) != (-3700, 2024):
+    problems.append("does not span 3700 BCE to 2024")
+if len(data) > 2 << 20:
+    problems.append(f"{len(data)} bytes, over 2 MB")
+if problems:
+    sys.exit("assets/data/points_cities.tsv: " + ", ".join(problems))
 PY
 
 # Constellation figures (scripts/convert_constellations.py), from pinned
