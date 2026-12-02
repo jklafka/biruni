@@ -31,6 +31,7 @@ python3 scripts/test_convert_dplace.py > /dev/null 2>&1 || { python3 scripts/tes
 python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/test_convert_merdith.py; exit 1; }
 python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
 python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 scripts/test_convert_reba_cities.py; exit 1; }
+python3 scripts/test_convert_pleiades.py > /dev/null 2>&1 || { python3 scripts/test_convert_pleiades.py; exit 1; }
 # Lockfile schema and license keys only; no network.
 python3 scripts/data_sources.py check > /dev/null || { python3 scripts/data_sources.py check; exit 1; }
 
@@ -74,6 +75,7 @@ for f in assets/data/*; do
   [ "$name" = paleo_rotations.tsv ] && continue
   [ "$name" = lines_roman_roads.bin ] && continue
   [ "$name" = points_cities.tsv ] && continue
+  [ "$name" = points_pleiades.tsv ] && continue
   [ -e "$tmp/$name" ] || drift+=("$name (committed but no longer generated)")
 done
 
@@ -205,6 +207,26 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/points_cities.tsv: " + ", ".join(problems))
+PY
+
+# Ancient places (scripts/convert_pleiades.py), from the pinned Pleiades
+# tables, which CI does not fetch: decodable dated points in eight
+# categories, a few hundred well-known places (size 3 and up), under 2 MB.
+python3 - <<'PY' || drift+=("points_pleiades.tsv (see above; rebuild with scripts/convert_pleiades.py)")
+import sys
+sys.path.insert(0, "scripts")
+import dated_points as dp
+data = open("assets/data/points_pleiades.tsv", "rb").read()
+_, _, cats, points = dp.decode(data)
+problems = []
+if len(cats) != 8 or len(points) < 10000:
+    problems.append(f"{len(cats)} categories, {len(points)} points")
+if not 50 <= sum(p["size"] >= 3 for p in points) <= 1000:
+    problems.append("an unlikely number of well-known places")
+if len(data) > 2 << 20:
+    problems.append(f"{len(data)} bytes, over 2 MB")
+if problems:
+    sys.exit("assets/data/points_pleiades.tsv: " + ", ".join(problems))
 PY
 
 # Constellation figures (scripts/convert_constellations.py), from pinned

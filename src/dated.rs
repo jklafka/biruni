@@ -66,6 +66,16 @@ pub const CATALOG: &[Entry] = &[
         credit: &crate::credits::REBA_CITIES,
     },
     Entry {
+        id: "pleiades",
+        file: "points_pleiades.tsv",
+        title: "Ancient places (Pleiades)",
+        // scripts/convert_pleiades.py CATEGORIES, in order.
+        colors: &[
+            "#edc948", "#e15759", "#b07aa1", "#9c755f", "#59a14f", "#4e9be6", "#bab0ac", "#76b7b2",
+        ],
+        credit: &crate::credits::PLEIADES,
+    },
+    Entry {
         id: "hazards",
         file: "points_hazards.tsv",
         title: "Earthquakes, eruptions, tsunamis",
