@@ -314,6 +314,30 @@
       "license": "natural-earth"
     },
     {
+      "name": "reba2016-chandler",
+      "url": "https://ndownloader.figshare.com/files/5407640",
+      "version": "chandlerV2.csv (figshare 10.6084/m9.figshare.2059494 v3)",
+      "sha256": "5b8df64e46988b216988eef18b46ebc2cba57ecc1adc8a5c2e1e6d5b78068031",
+      "size": 1416656,
+      "license": "reba2016"
+    },
+    {
+      "name": "reba2016-modelski-ancient",
+      "url": "https://ndownloader.figshare.com/files/5356132",
+      "version": "modelskiAncientV2.csv (figshare 10.6084/m9.figshare.2059497 v2)",
+      "sha256": "71beafaacbdeb8d8fc156951521e9a14e20d6704b0d77be5528511c52fad3e1d",
+      "size": 16764,
+      "license": "reba2016"
+    },
+    {
+      "name": "reba2016-modelski-modern",
+      "url": "https://ndownloader.figshare.com/files/5407637",
+      "version": "modelskiModernV2.csv (figshare 10.6084/m9.figshare.2059500 v3)",
+      "sha256": "927ee6a9122be6aded1a2f71ff5bb6f36312aae6a778574af47f4e8c65265726",
+      "size": 15054,
+      "license": "reba2016"
+    },
+    {
       "name": "seshat-polaris-2026",
       "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/build_polaris_dataset/55ca5fbc2b563ddbbc1a3413071d4bd243d0a5fa/Polaris2026.xlsx",
       "version": "Polaris 2026 (build_polaris_dataset 55ca5fb)",

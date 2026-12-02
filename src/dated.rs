@@ -57,14 +57,23 @@ pub struct Entry {
 }
 
 /// The datasets, in menu order.
-pub const CATALOG: &[Entry] = &[Entry {
-    id: "hazards",
-    file: "points_hazards.tsv",
-    title: "Earthquakes, eruptions, tsunamis",
-    // Earthquake, volcanic eruption, tsunami.
-    colors: &["#e6194b", "#f58231", "#42d4f4"],
-    credit: &crate::credits::NOAA_HAZARDS,
-}];
+pub const CATALOG: &[Entry] = &[
+    Entry {
+        id: "cities",
+        file: "points_cities.tsv",
+        title: "Cities and their populations",
+        colors: &["#ffd166"],
+        credit: &crate::credits::REBA_CITIES,
+    },
+    Entry {
+        id: "hazards",
+        file: "points_hazards.tsv",
+        title: "Earthquakes, eruptions, tsunamis",
+        // Earthquake, volcanic eruption, tsunami.
+        colors: &["#e6194b", "#f58231", "#42d4f4"],
+        credit: &crate::credits::NOAA_HAZARDS,
+    },
+];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Point {
