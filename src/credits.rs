@@ -206,6 +206,15 @@ pub const DARMC_SHIPWRECKS: Credit = Credit {
     text: "Ancient and medieval shipwrecks on the historical map: McCormick, M. et al., Summary Geodatabase of Shipwrecks AD 1-1500, Status 2013, Digital Atlas of Roman and Medieval Civilizations (DARMC), Harvard University; after A. J. Parker 1992 and later publications. Each wreck shows across its date range; undated wrecks are left out.",
 };
 
+pub const WIKIDATA_EVENTS: Credit = Credit {
+    id: "wikidata-events",
+    name: "Wikidata: battles, sieges and treaties",
+    license: "CC0 1.0 (public domain)",
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/",
+    source_url: "https://www.wikidata.org/wiki/Q178561",
+    text: "Battles, sieges and treaties on the historical map: Wikidata items of those classes with a date to the year or better (P585, P580, P582) and coordinates of their own or of their location (P625, P276), fetched through QLever's copy of Wikidata. Snapshot of 2026-12-02.",
+};
+
 pub const NOAA_HAZARDS: Credit = Credit {
     id: "noaa-ncei-hazards",
     name: "NOAA NCEI natural hazards databases",
@@ -251,7 +260,7 @@ pub const MERDITH: Credit = Credit {
     text: "Deep time: present-day coastlines moved with their plates back to 1000 million years ago. Merdith, A. S., et al. (2021), Extending full-plate tectonic models into deep time, Earth-Science Reviews 214, model v1.2.4 (EarthByte). The shapes are today's coastlines, not past shorelines, and longitudes before about 320 Ma are not constrained.",
 };
 
-pub const ALL: [&Credit; 26] = [
+pub const ALL: [&Credit; 27] = [
     &NATURAL_EARTH,
     &BLUE_MARBLE,
     &BLACK_MARBLE,
@@ -278,6 +287,7 @@ pub const ALL: [&Credit; 26] = [
     &P3K14C,
     &LAOUENAN_PEOPLE,
     &DARMC_SHIPWRECKS,
+    &WIKIDATA_EVENTS,
 ];
 
 /// The credits of the sky view; the survey's only while it is shown.
