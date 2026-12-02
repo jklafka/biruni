@@ -84,6 +84,14 @@ pub const CATALOG: &[Entry] = &[
         credit: &crate::credits::P3K14C,
     },
     Entry {
+        id: "people",
+        file: "points_people.tsv",
+        title: "Notable people (birthplaces)",
+        // Culture, science and discovery, leadership, sports and games, other.
+        colors: &["#c77dff", "#4cc9f0", "#f9c74f", "#90be6d", "#adb5bd"],
+        credit: &crate::credits::LAOUENAN_PEOPLE,
+    },
+    Entry {
         id: "hazards",
         file: "points_hazards.tsv",
         title: "Earthquakes, eruptions, tsunamis",

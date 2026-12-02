@@ -114,6 +114,14 @@
       "license": "itinere"
     },
     {
+      "name": "laouenan2022-cvd-v2",
+      "url": "https://data.sciencespo.fr/api/access/datafile/4432",
+      "version": "A Brief History of Human Time, cross-verified dataset v2.2 (doi:10.21410/7E4/RDAG3O), cross-verified-database.csv.gz",
+      "sha256": "fe44aa6f97cf9f6c12d040137f92a9f4d0fd1f50e28f7f5d80eeae29b487828d",
+      "size": 261545417,
+      "license": "laouenan2022"
+    },
+    {
       "name": "merdith2021-v124",
       "url": "https://zenodo.org/api/records/13635864/files/Merdith_etal_2021_ESR_v1.2.4.zip/content",
       "version": "1.2.4 (Zenodo 13635864)",
