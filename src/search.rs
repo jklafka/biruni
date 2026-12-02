@@ -25,6 +25,9 @@ pub enum Kind {
     /// A language of the languages layer (`country` holds "Language ·
     /// family").
     Language,
+    /// A dated point of the historical map (`country` holds "Dataset ·
+    /// years").
+    Dated,
 }
 
 #[derive(Clone, Debug, PartialEq)]

@@ -125,7 +125,7 @@ impl State {
                 let _ = name.set_attribute("class", "search-name");
                 sub.set_text_content(Some(match p.kind {
                     Kind::Country => "Country",
-                    Kind::Place | Kind::Language => &p.country,
+                    Kind::Place | Kind::Language | Kind::Dated => &p.country,
                 }));
                 let _ = sub.set_attribute("class", "search-sub");
                 let _ = li.append_child(&name);
