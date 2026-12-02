@@ -144,7 +144,7 @@ impl App {
         let marks = crate::overlay::PointMarks {
             dots: dots
                 .iter()
-                .map(|d| (d.x, d.y, s.color(v, d.index)))
+                .map(|d| (d.x, d.y, crate::languages::DOT_PX, s.color(v, d.index)))
                 .collect(),
             names: names
                 .into_iter()

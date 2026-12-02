@@ -187,6 +187,18 @@ class Validate(unittest.TestCase):
             files["languages.tsv"] = bad.encode()
             self.assertProblem(self.problems(files), text)
 
+    def test_dated_points(self):
+        files = self.good()
+        tiny = (ROOT / "scripts" / "testdata" / "tiny_dated.tsv").read_bytes()
+        files["points_tiny.tsv"] = tiny
+        self.assertEqual(self.problems(files), [])
+        for bad, text in ((tiny.replace(b"\t4\tCapital", b"\t9\tCapital"), "bad size"),
+                          (tiny.replace(b"41.9", b"100"), "out of range"),
+                          (tiny.replace(b"MAPSDATED1", b"MAPSDATED0"), "header"),
+                          (b"MAPSDATED1\nT\tx\t0\nC\ta\n", "no points")):
+            files["points_tiny.tsv"] = bad
+            self.assertProblem(self.problems(files), text)
+
     def test_history_languages(self):
         files = self.good()
         good = "MAPSHISTLANG2\nF\tIndo-European\nF\tTurkic\nP\tRome\t-30\t286\t0\tLatin\tS\nP\tX\t1\t2\t1,0\t\tW\n"

@@ -42,23 +42,23 @@ pub struct SolarLabels<'a> {
     pub marker_labels: &'a [(usize, f64, f64)],
 }
 
-/// Dots and names of a point layer (languages, societies), CSS pixels.
+/// Dots and names of the point layers (languages, societies, dated
+/// points), CSS pixels.
 #[derive(Default)]
 pub struct PointMarks {
-    /// (x, y, CSS color).
-    pub dots: Vec<(f64, f64, &'static str)>,
+    /// (x, y, radius, CSS color), drawn in order.
+    pub dots: Vec<(f64, f64, f64, &'static str)>,
     /// (x, y, text): where each shown name starts.
     pub names: Vec<(f64, f64, String)>,
 }
 
 /// Dots with a dark rim, so every color reads on any layer, then the names.
 fn draw_points(ctx: &CanvasRenderingContext2d, m: &PointMarks) {
-    use crate::languages::DOT_PX;
     ctx.set_line_width(1.0);
     ctx.set_stroke_style_str("rgba(0,0,0,0.6)");
-    for (x, y, color) in &m.dots {
+    for (x, y, r, color) in &m.dots {
         ctx.begin_path();
-        let _ = ctx.arc(*x, *y, DOT_PX, 0.0, std::f64::consts::TAU);
+        let _ = ctx.arc(*x, *y, *r, 0.0, std::f64::consts::TAU);
         ctx.set_fill_style_str(color);
         ctx.fill();
         ctx.stroke();

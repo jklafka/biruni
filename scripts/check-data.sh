@@ -18,6 +18,7 @@ python3 scripts/test_convert_stars.py > /dev/null 2>&1 || { python3 scripts/test
 python3 scripts/test_convert_constellations.py > /dev/null 2>&1 || { python3 scripts/test_convert_constellations.py; exit 1; }
 python3 scripts/test_fetch_space.py > /dev/null 2>&1 || { python3 scripts/test_fetch_space.py; exit 1; }
 python3 scripts/test_hist_format.py > /dev/null 2>&1 || { python3 scripts/test_hist_format.py; exit 1; }
+python3 scripts/test_dated_points.py > /dev/null 2>&1 || { python3 scripts/test_dated_points.py; exit 1; }
 python3 scripts/test_make_population_density.py > /dev/null 2>&1 || { python3 scripts/test_make_population_density.py; exit 1; }
 python3 scripts/test_convert_cliopatria.py > /dev/null 2>&1 || { python3 scripts/test_convert_cliopatria.py; exit 1; }
 python3 scripts/test_convert_glottolog.py > /dev/null 2>&1 || { python3 scripts/test_convert_glottolog.py; exit 1; }

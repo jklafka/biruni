@@ -21,6 +21,7 @@ Checks, one line per problem on stderr, exit status 1 if there are any:
             catalog of scripts/convert_stars.py: positions in range, sorted
             brightest first; or CNST, the constellation figures of
             scripts/convert_constellations.py), .tsv (UTF-8,
+            dated points points_*.tsv decoded by scripts/dated_points.py,
             header line, column count, lat/lon in range, at least one row) and
             .webp (RIFF header, dimensions) and tilesets.json (the tile pack
             list, see check_tilesets). Unknown extensions fail, so a new data
@@ -520,9 +521,22 @@ def check_history_languages(data):
     return rows
 
 
+def check_dated(data):
+    """points_*.tsv, the dated points of the historical map
+    (scripts/dated_points.py, src/dated.rs). Returns the point count."""
+    import dated_points
+
+    try:
+        return len(dated_points.decode(data)[3])
+    except dated_points.Bad as e:
+        raise Bad(f"dated points: {e}") from None
+
+
 def check_format(name, data):
     """Features in a file, or raise Bad."""
     ext = Path(name).suffix
+    if name.startswith("points_") and ext == ".tsv":
+        return check_dated(data)
     if name == "societies.tsv":
         return check_societies(data)
     if name == "languages.tsv":

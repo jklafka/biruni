@@ -255,6 +255,8 @@ pub fn visible_credits(layer: Layer) -> Vec<&'static Credit> {
         .filter(|c| c.id != BLACK_MARBLE.id || layer == Layer::NightLights)
         .filter(|c| c.id != GHS_POP.id || layer == Layer::Density)
         .filter(|c| !sky_credits(true).iter().any(|s| s.id == c.id))
+        // The dated points of the historical map add their own.
+        .filter(|c| !crate::dated::CATALOG.iter().any(|e| e.credit.id == c.id))
         // The solar view's own data (it shares the Blue Marble with the Earth).
         // Optional overlays add their own (see `with_overlays`).
         .filter(|c| {

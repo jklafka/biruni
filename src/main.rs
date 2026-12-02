@@ -8,6 +8,8 @@ mod country_cycle;
 mod credits;
 mod credits_ui;
 mod data;
+mod dated;
+mod dated_app;
 mod ephemeris;
 mod ethnography;
 mod ethnography_app;
@@ -229,6 +231,8 @@ struct App {
     /// variable menu in the legend.
     societies: ethnography_app::SocietiesState,
     societies_button: HtmlElement,
+    /// The dated points of the historical map (`&points=`).
+    dated: dated_app::DatedState,
     ethno_select: web_sys::HtmlSelectElement,
     /// The languages layer's "Color by" menu in the legend.
     lang_select: web_sys::HtmlSelectElement,
@@ -816,6 +820,7 @@ impl App {
             if self.history.by_language {
                 hash.push_str("&langfam=1");
             }
+            hash.push_str(&self.dated_hash());
         }
         if self.paleo.on {
             hash.push_str(&format!("&ma={}", self.paleo.ma));
@@ -1530,7 +1535,17 @@ impl App {
                 .draw(&self.camera, self.morph.blend(), pw, ph, dpr, scale);
             self.drawn_scale = scale;
             if !morphing {
-                let marks = self.language_marks().or_else(|| self.society_marks());
+                let mut marks = self.language_marks().or_else(|| self.society_marks());
+                let avoid: Vec<_> = marks
+                    .iter()
+                    .flat_map(|m| &m.names)
+                    .map(|(x, y, t)| dated::name_rect(*x, *y, t))
+                    .collect();
+                if let Some(d) = self.dated_marks(&avoid) {
+                    let m = marks.get_or_insert_with(Default::default);
+                    m.dots.extend(d.dots);
+                    m.names.extend(d.names);
+                }
                 self.overlay
                     .draw(&self.camera, &self.measure, marks.as_ref(), pw, ph, dpr);
             }
@@ -1623,9 +1638,11 @@ impl App {
             let (lat, lon) = self.cursor.and_then(|(x, y)| self.camera.pick(x, y))?;
             self.history_at(lat.to_degrees(), lon.to_degrees())
         });
-        let language = self
-            .cursor
-            .and_then(|(x, y)| self.language_at(x, y).or_else(|| self.society_at(x, y)));
+        let language = self.cursor.and_then(|(x, y)| {
+            self.dated_at(x, y)
+                .or_else(|| self.language_at(x, y))
+                .or_else(|| self.society_at(x, y))
+        });
         let country = match &polity {
             _ if language.is_some() => language.as_deref().unwrap_or("—"),
             Some(p) => p.as_deref().unwrap_or("—"),
@@ -2007,6 +2024,7 @@ fn start() -> Result<(), JsValue> {
         search: None,
         societies: ethnography_app::SocietiesState::default(),
         societies_button: element(&doc, "societies-toggle")?,
+        dated: dated_app::DatedState::new(&doc)?,
         ethno_select: element(&doc, "ethno-var")?,
         lang_select: element(&doc, "lang-var")?,
         view_buttons: [
@@ -2057,6 +2075,7 @@ fn start() -> Result<(), JsValue> {
             if history_lang::parse_hash(&initial_hash) {
                 a.set_history_language(true);
             }
+            a.set_dated_from_hash(&initial_hash);
         }
         if a.paleo.on {
             a.paleo.on = false; // set_paleo acts on a change
@@ -2767,6 +2786,10 @@ fn start() -> Result<(), JsValue> {
                 if langfam != a.history.by_language {
                     a.set_history_language(langfam);
                 }
+                // Without the borders the hash has no points: keep them.
+                if year.is_some() {
+                    a.set_dated_from_hash(&hash);
+                }
                 let ma = paleo::parse_hash_ma(&hash);
                 if let Some(m) = ma {
                     a.set_ma(m);
@@ -2924,6 +2947,7 @@ fn start() -> Result<(), JsValue> {
 
     solar_app::wire(&app)?;
     history_app::wire(&app, &doc)?;
+    dated_app::wire(&app)?;
     ethnography_app::wire(&app, &doc)?;
     languages_app::wire(&app, &doc)?;
     paleo_app::wire(&app, &doc)?;

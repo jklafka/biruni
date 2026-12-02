@@ -4,7 +4,7 @@
 //! entries and the HUD. Where the dots go is `languages.rs`
 //! (browser-free); the overlay draws them.
 
-use crate::languages::{self, Dot, Languages};
+use crate::languages::{self, Dot, Languages, DOT_PX};
 use crate::{credits, data, element, listen, App};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -65,7 +65,7 @@ impl App {
         let marks = crate::overlay::PointMarks {
             dots: dots
                 .iter()
-                .filter_map(|d| Some((d.x, d.y, data.color(by, d.index)?)))
+                .filter_map(|d| Some((d.x, d.y, DOT_PX, data.color(by, d.index)?)))
                 .collect(),
             names: names
                 .into_iter()
@@ -174,6 +174,17 @@ impl App {
             );
             return;
         }
+        let dated = self.dated_legend();
+        // The history view hides the legend unless something there has one.
+        if let Some(body) = self.window.document().and_then(|d| d.body()) {
+            let _ = body
+                .class_list()
+                .toggle_with_force("history-points", dated.is_some());
+        }
+        if let Some((title, rows)) = dated {
+            self.legend.show_rows(&title, &rows, "");
+            return;
+        }
         if let Some((title, rows, note)) = self.languages_legend() {
             self.legend.show_rows(title, &rows, &note);
             return;
@@ -203,7 +214,13 @@ impl App {
         } else {
             credits::visible_credits(self.layers_state.shown())
         };
-        credits::with_overlays(base, self.langs.on, self.societies.on)
+        let mut list = credits::with_overlays(base, self.langs.on, self.societies.on);
+        for c in self.dated_credits() {
+            if !list.iter().any(|l| l.id == c.id) {
+                list.insert(0, c);
+            }
+        }
+        list
     }
 
     fn load_languages(&mut self) {

@@ -43,3 +43,9 @@ The political layer already colors countries from an 8-bit ID raster (`u_ids`), 
 ## Geology (bead maps-3sn.7)
 
 The plate model stores present-day coastline polygons, each with a plate id and an age interval, plus a rotation file: finite rotations of each plate relative to another, at given ages. Reconstructing an age means composing each plate's rotations up to the absolute frame, interpolating between the listed ages, and rotating its polygons. That is cheap enough to do in the browser for any age, so the HIST file holds the present-day polygons, with the plate id as each record's tag, and a small rotation table ships alongside.
+
+## Dated points (bead maps-1bc.1)
+
+Places, sites and events with dates (cities with populations, ancient places, radiocarbon-dated sites, earthquakes, battles) are points, not shapes, so they don't go in HIST: one small TSV per dataset, `assets/data/points_<id>.tsv`, in the `MAPSDATED1` format that `scripts/dated_points.py` documents and encodes (converters import it; `validate_data.py` decodes every `points_*.tsv` with it). Each point has a name, a position, an inclusive span `from..=to` in calendar years without a year 0, a category, a size class (0 to 4) and a line of details. A file-wide *linger* keeps a single-year event (`from == to`) on screen for some years after it.
+
+`src/dated.rs` parses the files, picks the points of a year (`Dataset::active`, cached per year by the app), projects them biggest first with a cap of 3,000 dots, and places names clear of the languages layer's. `dated::CATALOG` lists the datasets the app offers, each with its file, menu title, category colors and credit; a dataset PR adds its converter, its file and one catalog entry, and the Points menu, the hash (`&points=`), the legend, hovering, search entries and credits follow. A changing value such as a city's population is several records of the same name with consecutive spans.
