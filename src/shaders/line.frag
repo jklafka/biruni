@@ -6,6 +6,7 @@ precision highp float;
 
 uniform float u_width;        // line width, device pixels
 uniform float u_strength;     // overall opacity of this layer, 0..1
+uniform float u_class;        // overlay lines: class / 255 for the alpha channel (else 0, masked)
 
 flat in vec2 v_a;
 flat in vec2 v_b;
@@ -23,5 +24,7 @@ void main() {
     float t = l2 > 1e-8 ? clamp(dot(p - v_a, ab) / l2, 0.0, 1.0) : 0.0;
     float d = length(p - (v_a + t * ab));
     float cov = clamp(0.5 * u_width + 0.5 - d, 0.0, 1.0) * u_strength;
-    outColor = vec4(cov);
+    // The class only where the line covers, so empty quad corners do not
+    // claim a pixel for it.
+    outColor = vec4(cov, cov, cov, cov > 0.0 ? u_class : 0.0);
 }

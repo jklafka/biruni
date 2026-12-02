@@ -26,6 +26,17 @@ const LINE_FRAG_SRC: &str = include_str!(concat!(env!("OUT_DIR"), "/shaders/line
 pub const THEME_SLOTS: usize = 12;
 const COAST_WIDTH: f32 = 1.0;
 const BORDER_WIDTH: f32 = 1.25;
+/// Most classes of overlay lines (the line target's alpha holds 1..=8).
+pub const MAX_LINE_CLASSES: usize = 8;
+
+/// One class of overlay lines (the historical map's dated roads, rivers,
+/// routes): its geometry, color and width in CSS pixels.
+#[derive(Clone)]
+pub struct LineClass {
+    pub levels: std::rc::Rc<LineLevels>,
+    pub color: [u8; 3],
+    pub width: f32,
+}
 
 // EXT_texture_filter_anisotropic
 const TEXTURE_MAX_ANISOTROPY_EXT: u32 = 0x84FE;
@@ -251,6 +262,7 @@ struct Uniforms {
     theme: Option<WebGlUniformLocation>,
     fill_theme: Option<WebGlUniformLocation>,
     density_ramp: Option<WebGlUniformLocation>,
+    line_colors: Option<WebGlUniformLocation>,
     political: Option<WebGlUniformLocation>,
     sun: Option<WebGlUniformLocation>,
     sun_on: Option<WebGlUniformLocation>,
@@ -300,6 +312,7 @@ impl Uniforms {
             theme: u("u_theme"),
             fill_theme: u("u_fillTheme"),
             density_ramp: u("u_densityRamp"),
+            line_colors: u("u_lineColors"),
             political: u("u_political"),
             sun: u("u_sun"),
             sun_on: u("u_sunOn"),
@@ -371,6 +384,7 @@ struct LineUniforms {
     flat_px: Option<WebGlUniformLocation>,
     shift: Option<WebGlUniformLocation>,
     clip: Option<WebGlUniformLocation>,
+    class: Option<WebGlUniformLocation>,
 }
 
 /// Program and shared quad corners for the line pass.
@@ -394,6 +408,7 @@ impl LinePass {
             rot: lu("u_rot"),
             width: lu("u_width"),
             strength: lu("u_strength"),
+            class: lu("u_class"),
             lon0: lu("u_lon0"),
             proj_a: lu("u_projA"),
             proj_b: lu("u_projB"),
@@ -428,7 +443,8 @@ struct LineGpu {
     borders: Vec<LineBuf>,
 }
 
-/// Screen-sized RG8 render target for the line pass (R coast, G borders).
+/// Screen-sized RGBA8 render target for the line pass (R coast, G borders,
+/// B overlay lines, A the overlay line's class, 0 for none).
 struct LineTarget {
     fbo: WebGlFramebuffer,
     tex: WebGlTexture,
@@ -856,6 +872,10 @@ pub struct Renderer {
     line_pass: LinePass,
     /// Uploaded line geometry (none until the map data has loaded).
     lines: Option<LineGpu>,
+    /// Overlay line classes on the GPU (buffers and width), and their
+    /// source, kept to upload again after a lost context.
+    overlay: Vec<(Vec<LineBuf>, f32)>,
+    overlay_src: Vec<LineClass>,
     /// Line-pass render target, resized to the canvas on demand.
     target: Option<LineTarget>,
     /// Same for reduced-resolution frames, kept apart so switching between
@@ -962,6 +982,8 @@ impl Renderer {
             gl,
             line_pass: r.line_pass,
             lines: None,
+            overlay: Vec::new(),
+            overlay_src: Vec::new(),
             target: None,
             target_lo: None,
             color_lo: None,
@@ -1463,6 +1485,9 @@ impl Renderer {
         self.has_map = false;
         // Buffers and the render target died with the old context.
         self.lines = None;
+        self.overlay.clear();
+        let overlay = std::mem::take(&mut self.overlay_src);
+        self.set_line_classes(&overlay)?;
         self.target = None;
         self.target_lo = None;
         self.color_lo = None;
@@ -1606,6 +1631,38 @@ impl Renderer {
             self.gl.delete_buffer(Some(&b.buf));
         }
         Ok(())
+    }
+
+    /// Replace the overlay lines (at most [`MAX_LINE_CLASSES`] classes; the
+    /// rest are dropped). An empty list removes them.
+    pub fn set_line_classes(&mut self, classes: &[LineClass]) -> Result<(), JsValue> {
+        for (bufs, _) in self.overlay.drain(..) {
+            for b in bufs {
+                self.gl.delete_vertex_array(Some(&b.vao));
+                self.gl.delete_buffer(Some(&b.buf));
+            }
+        }
+        let classes = &classes[..classes.len().min(MAX_LINE_CLASSES)];
+        self.overlay_src = classes.to_vec();
+        if self.ctx.is_lost() {
+            return Ok(()); // uploaded by context_restored
+        }
+        for c in classes {
+            let bufs = upload_levels(&self.gl, &self.line_pass, &c.levels)?;
+            self.overlay.push((bufs, c.width));
+        }
+        Ok(())
+    }
+
+    /// The colors of the overlay line classes, for `u_lineColors`.
+    fn line_class_colors(&self) -> [f32; 3 * MAX_LINE_CLASSES] {
+        let mut out = [0.0; 3 * MAX_LINE_CLASSES];
+        for (i, c) in self.overlay_src.iter().enumerate() {
+            for k in 0..3 {
+                out[3 * i + k] = f32::from(c.color[k]) / 255.0;
+            }
+        }
+        out
     }
 
     /// Replace only the coastlines (deep time's, or the modern ones back).
@@ -1756,16 +1813,25 @@ impl Renderer {
         gl.blend_equation(GL::MAX);
         let level = lod_for(frame.lod_alt(camera, blend), w.min(h) as f64, TAN_HALF_FOV);
         let dpr = dpr as f32;
-        for (mask, width, bufs) in [
-            ([true, false, false, false], COAST_WIDTH, &gpu.coast),
-            ([false, true, false, false], BORDER_WIDTH, &gpu.borders),
-        ] {
+        let fixed = [
+            ([true, false, false, false], COAST_WIDTH, &gpu.coast, 0),
+            ([false, true, false, false], BORDER_WIDTH, &gpu.borders, 0),
+        ];
+        // Overlay lines: coverage in B, the class (1-based) in A. With MAX
+        // blending the higher class wins where two cross.
+        let overlay = self
+            .overlay
+            .iter()
+            .enumerate()
+            .map(|(i, (bufs, w))| ([false, false, true, true], *w, bufs, i + 1));
+        for (mask, width, bufs, class) in fixed.into_iter().chain(overlay) {
             let Some(b) = bufs.get(level.min(bufs.len().saturating_sub(1))) else {
                 continue;
             };
             gl.color_mask(mask[0], mask[1], mask[2], mask[3]);
             gl.uniform1f(u.width.as_ref(), width * dpr);
             gl.uniform1f(u.strength.as_ref(), 1.0);
+            gl.uniform1f(u.class.as_ref(), class as f32 / 255.0);
             gl.bind_vertex_array(Some(&b.vao));
             for shift in &shifts {
                 gl.uniform1f(u.shift.as_ref(), *shift);
@@ -2148,6 +2214,7 @@ impl Renderer {
             .map(|&c| f32::from(c) / 255.0)
             .collect();
         gl.uniform3fv_with_f32_array(u.density_ramp.as_ref(), &ramp);
+        gl.uniform3fv_with_f32_array(u.line_colors.as_ref(), &self.line_class_colors());
         // The color table is 64 vec4s; `u_idColor[id / 4][id % 4]` is the color of id.
         // Fills fade out as the view zooms in (see `political_fill_amount`).
         let theme = self.layer.theme();
@@ -2227,7 +2294,7 @@ fn ensure_line_target(
     }
     let tex = gl.create_texture().ok_or("failed to create texture")?;
     gl.bind_texture(GL::TEXTURE_2D, Some(&tex));
-    gl.tex_storage_2d(GL::TEXTURE_2D, 1, GL::RG8, w, h);
+    gl.tex_storage_2d(GL::TEXTURE_2D, 1, GL::RGBA8, w, h);
     gl.tex_parameteri(GL::TEXTURE_2D, GL::TEXTURE_MIN_FILTER, GL::NEAREST as i32);
     gl.tex_parameteri(GL::TEXTURE_2D, GL::TEXTURE_MAG_FILTER, GL::NEAREST as i32);
     let fbo = gl
@@ -2656,6 +2723,7 @@ mod tests {
             "u_theme",
             "u_fillTheme",
             "u_densityRamp",
+            "u_lineColors",
             "u_political",
             "u_sun",
             "u_sunOn",
@@ -2746,6 +2814,7 @@ mod tests {
             "u_flatPx",
             "u_shift",
             "u_clip",
+            "u_class",
         ] {
             assert!(declared.contains(&name), "{name} missing from line shaders");
             let lookup = format!("lu(\"{name}\")");

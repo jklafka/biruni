@@ -220,6 +220,12 @@ class Validate(unittest.TestCase):
         self.assertEqual(self.problems(files), [])
         files["history.bin"] = hist[:-1]
         self.assertProblem(self.problems(files), "history data")
+        # A file of lines (HIST version 2, kind 1).
+        lines = (ROOT / "scripts" / "testdata" / "tiny_lines.bin").read_bytes()
+        files["history.bin"] = lines
+        self.assertEqual(self.problems(files), [])
+        files["history.bin"] = lines[:7] + b"\x05" + lines[8:]
+        self.assertProblem(self.problems(files), "history data")
 
     def test_space(self):
         space = (ROOT / "scripts" / "testdata" / "tiny_space.bin").read_bytes()

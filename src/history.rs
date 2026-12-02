@@ -2,7 +2,8 @@
 //! (documented in `scripts/hist_format.py` and `docs/historical-data.md`).
 //! Browser-free.
 //!
-//! A file holds names, geometries (rings, filled even-odd) and records; a
+//! A file holds names, geometries (rings, filled even-odd, or open lines in
+//! a version 2 file of [`Kind::Lines`]) and records; a
 //! record says that a name had a geometry from one time to another
 //! (inclusive). Drawing a moment means picking the records that hold then
 //! ([`Timeline::active`]), so no per-year snapshots are stored. Two time scales
@@ -21,6 +22,25 @@ pub enum Scale {
     TenthsMa,
 }
 
+/// What a file's geometries are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Closed rings, filled even-odd (borders, coastlines).
+    Rings,
+    /// Open polylines (roads, rivers, routes); version 2 only.
+    Lines,
+}
+
+impl Kind {
+    /// The fewest points a ring (or line) may have.
+    fn min_points(self) -> usize {
+        match self {
+            Kind::Rings => 3,
+            Kind::Lines => 2,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
     pub name: u32,
@@ -37,8 +57,9 @@ pub struct Record {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Timeline {
     pub scale: Scale,
+    pub kind: Kind,
     pub names: Vec<String>,
-    /// Closed rings, shared between geometries.
+    /// Closed rings (or open lines, by `kind`), shared between geometries.
     pub rings: Vec<Ring>,
     /// Each geometry is a set of rings (indices into `rings`), filled
     /// even-odd.
@@ -66,6 +87,14 @@ impl Ring {
         Shape {
             points: self.iter().collect(),
             closed: true,
+        }
+    }
+
+    /// As an open polyline.
+    pub fn to_line(&self) -> Shape {
+        Shape {
+            points: self.iter().collect(),
+            closed: false,
         }
     }
 }
@@ -118,9 +147,12 @@ pub fn decode(data: &[u8]) -> Result<Timeline, String> {
     if data.len() < 8 || &data[..4] != b"HIST" {
         return Err("not a history data file".into());
     }
-    if data[4] != 1 {
-        return Err(format!("unsupported history data version {}", data[4]));
-    }
+    let kind = match (data[4], data[7]) {
+        (1, 0) | (2, 0) => Kind::Rings,
+        (2, 1) => Kind::Lines,
+        (1 | 2, k) => return Err(format!("history data: unknown kind {k}")),
+        (v, _) => return Err(format!("unsupported history data version {v}")),
+    };
     let scale = match data[5] {
         0 => Scale::Years,
         1 => Scale::TenthsMa,
@@ -147,8 +179,8 @@ pub fn decode(data: &[u8]) -> Result<Timeline, String> {
     let mut rings: Vec<Ring> = Vec::new();
     for _ in 0..read_count(data, &mut pos)? {
         let n = read_count(data, &mut pos)?;
-        if n < 3 {
-            return Err("history data: ring with fewer than 3 points".into());
+        if n < kind.min_points() {
+            return Err("history data: ring or line too short".into());
         }
         let mut points = Vec::with_capacity(n);
         for _ in 0..n {
@@ -206,6 +238,7 @@ pub fn decode(data: &[u8]) -> Result<Timeline, String> {
     }
     Ok(Timeline {
         scale,
+        kind,
         names,
         rings,
         geometries,
@@ -378,6 +411,23 @@ impl Timeline {
         out
     }
 
+    /// The lines of the active records, each once, with the tag of the
+    /// first record that uses it (a file of [`Kind::Lines`]; a file of rings
+    /// gives its rings as open lines).
+    pub fn active_lines(&self, active: &[usize]) -> Vec<(u32, Shape)> {
+        let mut seen = std::collections::HashSet::new();
+        let mut out = Vec::new();
+        for &ri in active {
+            let r = &self.records[ri];
+            for &g in &self.geometries[r.geometry as usize] {
+                if seen.insert(g) {
+                    out.push((r.tag, self.rings[g as usize].to_line()));
+                }
+            }
+        }
+        out
+    }
+
     /// Name labels of the active records, as country labels.
     pub fn labels(&self, active: &[usize]) -> Vec<crate::labels::Label> {
         active
@@ -476,6 +526,7 @@ mod tests {
     fn the_fixture_decodes() {
         let t = fixture();
         assert_eq!(t.scale, Scale::Years);
+        assert_eq!(t.kind, Kind::Rings);
         assert_eq!(t.names, ["Squareland", "Ost", "Ünïcode"]);
         assert_eq!(t.geometries.len(), 3);
         assert_eq!(t.rings.len(), 4, "shared rings stored once");
@@ -488,6 +539,40 @@ mod tests {
         assert_eq!(t.records[2].label, [175.0, 0.0]);
         assert_eq!(t.records[2].tag, 7);
         assert_eq!(t.span(), Some((-44, 2024)));
+    }
+
+    const LINES: &[u8] = include_bytes!("../scripts/testdata/tiny_lines.bin");
+
+    #[test]
+    fn lines_decode_as_open_polylines() {
+        let t = decode(LINES).unwrap();
+        assert_eq!(t.kind, Kind::Lines);
+        assert_eq!(t.names, ["Via Appia", "Seam road"]);
+        assert_eq!(t.rings.len(), 2, "the shared road is stored once");
+        assert_eq!(t.rings[0].points, [[12.5, 41.9], [14.25, 40.85]]);
+        assert_eq!(t.rings[1].points.len(), 4);
+        assert_eq!((t.records[0].from, t.records[0].to), (-312, 476));
+        // In 300 only the Via Appia holds: one line, its record's tag.
+        let lines = t.active_lines(&t.active(300));
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0].0, 1);
+        assert!(!lines[0].1.closed);
+        // In 1 both hold; the shared road comes once, with the first tag.
+        let lines = t.active_lines(&t.active(1));
+        assert_eq!(lines.iter().map(|l| l.0).collect::<Vec<_>>(), [1, 2]);
+        // The seam road splits at the antimeridian into two runs.
+        let seam = &lines[1].1;
+        assert_eq!(crate::lines::split_at_seam(&seam.points).len(), 2);
+        // Version 2 with rings reads too; as rings, the 2-point lines fail.
+        let mut rings = LINES.to_vec();
+        rings[7] = 0;
+        assert!(decode(&rings).is_err());
+        let mut v2 = include_bytes!("../scripts/testdata/tiny_history.bin").to_vec();
+        v2[4] = 2;
+        assert_eq!(decode(&v2).unwrap().kind, Kind::Rings);
+        for n in 0..LINES.len() {
+            assert!(decode(&LINES[..n]).is_err(), "{n}");
+        }
     }
 
     #[test]
@@ -516,7 +601,8 @@ mod tests {
         let mut more = good.to_vec();
         more.push(0);
         assert!(decode(&more).is_err());
-        for (i, v) in [(4, 2u8), (5, 9), (6, 9)] {
+        // Version 3, scale 9, digits 9, kind 1 in version 1, kind 2.
+        for (i, v) in [(4, 3u8), (5, 9), (6, 9), (7, 1), (7, 2)] {
             let mut bad = good.to_vec();
             bad[i] = v;
             assert!(decode(&bad).is_err(), "byte {i}");

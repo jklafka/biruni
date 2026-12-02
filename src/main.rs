@@ -10,6 +10,7 @@ mod credits_ui;
 mod data;
 mod dated;
 mod dated_app;
+mod dated_lines;
 mod ephemeris;
 mod ethnography;
 mod ethnography_app;
@@ -1513,6 +1514,7 @@ impl App {
             self.redraw.mark_render();
         }
         self.history_frame();
+        self.dated_lines_frame();
         self.paleo_frame();
         self.id_detail_frame(moving, now_ms);
         let (draw, hud) = self.redraw.take();
