@@ -76,6 +76,14 @@ pub const CATALOG: &[Entry] = &[
         credit: &crate::credits::PLEIADES,
     },
     Entry {
+        id: "radiocarbon",
+        file: "points_radiocarbon.tsv",
+        title: "Radiocarbon-dated sites",
+        // Site, area (province or county).
+        colors: &["#f28e2b", "#a0a0a0"],
+        credit: &crate::credits::P3K14C,
+    },
+    Entry {
         id: "hazards",
         file: "points_hazards.tsv",
         title: "Earthquakes, eruptions, tsunamis",

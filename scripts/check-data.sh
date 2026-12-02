@@ -32,6 +32,7 @@ python3 scripts/test_convert_merdith.py > /dev/null 2>&1 || { python3 scripts/te
 python3 scripts/test_convert_itinere.py > /dev/null 2>&1 || { python3 scripts/test_convert_itinere.py; exit 1; }
 python3 scripts/test_convert_reba_cities.py > /dev/null 2>&1 || { python3 scripts/test_convert_reba_cities.py; exit 1; }
 python3 scripts/test_convert_pleiades.py > /dev/null 2>&1 || { python3 scripts/test_convert_pleiades.py; exit 1; }
+python3 scripts/test_convert_p3k14c.py > /dev/null 2>&1 || { python3 scripts/test_convert_p3k14c.py; exit 1; }
 # Lockfile schema and license keys only; no network.
 python3 scripts/data_sources.py check > /dev/null || { python3 scripts/data_sources.py check; exit 1; }
 
@@ -76,6 +77,7 @@ for f in assets/data/*; do
   [ "$name" = lines_roman_roads.bin ] && continue
   [ "$name" = points_cities.tsv ] && continue
   [ "$name" = points_pleiades.tsv ] && continue
+  [ "$name" = points_radiocarbon.tsv ] && continue
   [ -e "$tmp/$name" ] || drift+=("$name (committed but no longer generated)")
 done
 
@@ -227,6 +229,26 @@ if len(data) > 2 << 20:
     problems.append(f"{len(data)} bytes, over 2 MB")
 if problems:
     sys.exit("assets/data/points_pleiades.tsv: " + ", ".join(problems))
+PY
+
+# Radiocarbon-dated sites (scripts/convert_p3k14c.py), from the pinned
+# p3k14c table and IntCal20, which CI does not fetch: decodable dated points,
+# sites and areas, all reaching the slider's first year, under 2 MB.
+python3 - <<'PY' || drift+=("points_radiocarbon.tsv (see above; rebuild with scripts/convert_p3k14c.py)")
+import sys
+sys.path.insert(0, "scripts")
+import dated_points as dp
+data = open("assets/data/points_radiocarbon.tsv", "rb").read()
+_, _, cats, points = dp.decode(data)
+problems = []
+if len(cats) != 2 or len(points) < 10000:
+    problems.append(f"{len(cats)} categories, {len(points)} points")
+if any(p["to"] < -3399 or p["to"] > 1950 for p in points):
+    problems.append("a phase outside 3399 BCE to 1950")
+if len(data) > 2 << 20:
+    problems.append(f"{len(data)} bytes, over 2 MB")
+if problems:
+    sys.exit("assets/data/points_radiocarbon.tsv: " + ", ".join(problems))
 PY
 
 # Constellation figures (scripts/convert_constellations.py), from pinned
