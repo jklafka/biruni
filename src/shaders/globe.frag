@@ -9,7 +9,7 @@ uniform float u_dist;         // camera distance from globe center, radii
 uniform float u_tanHalfFov;   // across the shorter screen axis
 uniform mat3 u_rot;           // camera space -> world space
 uniform sampler2D u_map;      // R = land mask (lakes cut out)
-uniform sampler2D u_lines;    // RG8, screen-sized: R = coastlines, G = borders (line pass)
+uniform sampler2D u_lines;    // RGBA8, screen-sized: R = coastlines, G = borders, B = overlay lines, A = their class (line pass)
 uniform float u_hasMap;
 uniform float u_gridStep;     // graticule spacing, degrees
 uniform float u_dpr;
@@ -27,6 +27,7 @@ uniform sampler2D u_ids;      // R8 country IDs (id / 255), 0 = none; fetched, n
 uniform sampler2D u_idsDetail; // R8 country IDs of a lon/lat window around a close view (src/id_detail.rs)
 uniform vec4 u_idWin;         // that window in u/v: u0, v0, du, dv; dv = 0 when there is none
 uniform vec4 u_idColor[64];   // fill index of country ID i (political color or theme class): u_idColor[i / 4][i % 4]
+uniform vec3 u_lineColors[8];  // overlay line classes 1..8 (render::LineClass), the line target's B and A
 uniform vec3 u_densityRamp[5]; // population density (u_layer 6): color stops, low to high (view::DENSITY_RAMP)
 uniform vec3 u_theme[12];      // thematic layers (u_layer >= 3): color of class i, class 7 = no data (see thematic.rs); or the fill palette (u_fillTheme)
 uniform int u_fillTheme;      // 1 = political fills take u_theme instead of PALETTE (history by language family, history_lang.rs)
@@ -299,7 +300,8 @@ void main() {
         }
     }
     // Vector coastlines (R) and borders (G), drawn at constant pixel width.
-    vec2 ln = texelFetch(u_lines, ivec2(gl_FragCoord.xy), 0).rg;
+    vec4 lnAll = texelFetch(u_lines, ivec2(gl_FragCoord.xy), 0);
+    vec2 ln = lnAll.rg;
 
     // When the map is magnified, threshold the bilinear mask at 0.5 for crisp
     // vector-like edges. When minified, the mipmapped value already is an
@@ -486,6 +488,13 @@ void main() {
     float meridian = (1.0 - min(gd.x, 1.0)) * meridianFade;
     float parallel = 1.0 - min(gd.y, 1.0);
     col = mix(col, vec3(0.85, 0.90, 1.0), max(meridian, parallel) * 0.14);
+
+    // Overlay lines (dated roads, rivers, routes): coverage in B, the class
+    // (1..8, 0 for none) in A, each class its color.
+    int lineClass = int(lnAll.a * 255.0 + 0.5);
+    if (lineClass > 0) {
+        col = mix(col, u_lineColors[min(lineClass, 8) - 1], lnAll.b * 0.9);
+    }
 
     // Soft key light from the upper left of the camera plus ocean glint.
     // A flat map is lit evenly (globeW = 0); the morph fades the lighting out.

@@ -8,36 +8,45 @@ Stdlib only; encoding is deterministic.
 Little-endian, varints are unsigned LEB128, "zigzag" varints are signed:
 
     0   4   magic b"HIST"
-    4   1   version (1)
+    4   1   version: 1, or 2 for a file of lines (byte 7). Files of rings
+            are written as version 1, so they read in either decoder
     5   1   time scale: 0 = calendar years (astronomical numbering is NOT
             used: -1 is 1 BCE and there is no year 0, as in Cliopatria);
             1 = geological time, stored as -(age in tenths of a million
             years), so that later is always larger
     6   1   coordinate digits D: lon/lat are integers in units of 10^-D degree
-    7   1   reserved (0)
+    7   1   kind (version 2; 0 in version 1): 0 = rings, closed and filled
+            even-odd; 1 = lines, open polylines (roads, rivers, routes)
     8   ... varint name count, then each name: varint byte length, UTF-8
-        ... varint ring count, then each ring: varint point count N (>= 3),
-            then N pairs of zigzag deltas (lon, lat) from the previous point
-            of the file (the first from 0,0); rings are closed implicitly
+        ... varint ring count, then each ring: varint point count N (>= 3
+            for rings, >= 2 for lines), then N pairs of zigzag deltas (lon,
+            lat) from the previous point of the file (the first from 0,0);
+            rings are closed implicitly, lines are not. Below, "ring" means
+            a line too
         ... varint geometry count, then each geometry: varint ring count K,
             then K varint ring indices; a geometry's rings are filled with
-            the even-odd rule. Rings are shared: a polity whose borders
-            change in one place keeps its other rings
+            the even-odd rule (a geometry of lines is a multi-line). Rings
+            are shared: a polity whose borders change in one place keeps its
+            other rings
         ... varint record count, then each record:
             varint name index, zigzag from, zigzag to (inclusive: the
             record holds when from <= t <= to), varint geometry index,
             zigzag label lon, zigzag label lat (absolute, where the name
             goes), varint tag (layer-specific: the fill color and label
-            tier for borders, the plate id for geology; 0 when unused)
+            tier for borders, the plate id for geology, the style class
+            for lines; 0 when unused)
         end of file (no trailing bytes)
 """
 import struct
 
 MAGIC = b"HIST"
 VERSION = 1
+VERSION_LINES = 2
 SCALE_YEARS = 0
 SCALE_MA = 1
-HEADER = struct.Struct("<4sBBBx")
+KIND_RINGS = 0
+KIND_LINES = 1
+HEADER = struct.Struct("<4sBBBB")
 
 
 def put_varint(out, n):
@@ -87,13 +96,21 @@ class Reader:
         return chunk
 
 
-def encode(scale, digits, names, geometries, records):
+def min_points(kind):
+    return 2 if kind == KIND_LINES else 3
+
+
+def encode(scale, digits, names, geometries, records, kind=KIND_RINGS):
     """names: [str]; geometries: [[ring]] with ring = [(lon, lat)] in
-    degrees; records: [(name index, from, to, geometry index, (label lon,
-    label lat), tag)]. Coordinates are rounded to `digits` decimals; rings
-    that are equal after rounding are stored once."""
+    degrees (with kind KIND_LINES, open polylines); records: [(name index,
+    from, to, geometry index, (label lon, label lat), tag)]. Coordinates are
+    rounded to `digits` decimals; rings that are equal after rounding are
+    stored once."""
+    if kind not in (KIND_RINGS, KIND_LINES):
+        raise ValueError(f"bad kind {kind}")
     k = 10 ** digits
-    out = bytearray(HEADER.pack(MAGIC, VERSION, scale, digits))
+    version = VERSION if kind == KIND_RINGS else VERSION_LINES
+    out = bytearray(HEADER.pack(MAGIC, version, scale, digits, kind))
     put_varint(out, len(names))
     for n in names:
         raw = n.encode("utf-8")
@@ -103,8 +120,8 @@ def encode(scale, digits, names, geometries, records):
     for rings in geometries:
         refs = []
         for ring in rings:
-            if len(ring) < 3:
-                raise ValueError("ring with fewer than 3 points")
+            if len(ring) < min_points(kind):
+                raise ValueError(f"ring with fewer than {min_points(kind)} points")
             q = tuple((round(lon * k), round(lat * k)) for lon, lat in ring)
             if q not in ring_index:
                 ring_index[q] = len(ring_list)
@@ -143,14 +160,23 @@ def _zz(n):
     return out
 
 
+def kind_of(data):
+    """KIND_RINGS or KIND_LINES from a file's header (which `decode`
+    checks)."""
+    return HEADER.unpack_from(data, 0)[4]
+
+
 def decode(data):
     """(scale, digits, names, geometries, records) as `encode` takes them
-    (coordinates as quantized degrees). Raises ValueError on bad input."""
+    (coordinates as quantized degrees; `kind_of` tells rings from lines).
+    Raises ValueError on bad input."""
     if len(data) < HEADER.size:
         raise ValueError("too short")
-    magic, version, scale, digits = HEADER.unpack_from(data, 0)
-    if magic != MAGIC or version != VERSION:
-        raise ValueError(f"not HIST v1: {magic!r} {version}")
+    magic, version, scale, digits, kind = HEADER.unpack_from(data, 0)
+    if magic != MAGIC or version not in (VERSION, VERSION_LINES):
+        raise ValueError(f"not HIST v1 or v2: {magic!r} {version}")
+    if (version, kind) not in ((1, KIND_RINGS), (2, KIND_RINGS), (2, KIND_LINES)):
+        raise ValueError(f"bad kind {kind} for version {version}")
     if scale not in (SCALE_YEARS, SCALE_MA) or not 0 <= digits <= 6:
         raise ValueError(f"bad scale {scale} or digits {digits}")
     k = 10 ** digits
@@ -162,8 +188,8 @@ def decode(data):
     x = y = 0
     for _ in range(_count(r, data)):
         n = _count(r, data)
-        if n < 3:
-            raise ValueError("ring with fewer than 3 points")
+        if n < min_points(kind):
+            raise ValueError(f"ring with fewer than {min_points(kind)} points")
         ring = []
         for _ in range(n):
             x += r.zigzag()

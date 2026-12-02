@@ -321,14 +321,16 @@ pub fn nearest(marks: &[Mark], x: f64, y: f64) -> Option<&Mark> {
         .map(|(_, m)| m)
 }
 
-/// The dataset ids in `&points=a,b`: well-formed ids, without repeats, in
-/// order (whether the catalog has them is for the caller to check).
-pub fn parse_hash(hash: &str) -> Vec<String> {
+/// The dataset ids in `&<key>=a,b` (`points`, or `lines` for the dated
+/// lines): well-formed ids, without repeats, in order (whether the catalog
+/// has them is for the caller to check).
+pub fn parse_ids(hash: &str, key: &str) -> Vec<String> {
+    let prefix = format!("{key}=");
     let Some(v) = hash
         .trim_start_matches('#')
         .split('&')
         .skip(1)
-        .find_map(|kv| kv.strip_prefix("points="))
+        .find_map(|kv| kv.strip_prefix(prefix.as_str()))
     else {
         return Vec::new();
     };
@@ -342,12 +344,12 @@ pub fn parse_hash(hash: &str) -> Vec<String> {
     out
 }
 
-/// `&points=a,b`, or nothing for no datasets.
-pub fn format_hash(ids: &[&str]) -> String {
+/// `&<key>=a,b`, or nothing for no datasets.
+pub fn format_ids(key: &str, ids: &[&str]) -> String {
     if ids.is_empty() {
         String::new()
     } else {
-        format!("&points={}", ids.join(","))
+        format!("&{key}={}", ids.join(","))
     }
 }
 
@@ -609,17 +611,24 @@ mod tests {
     #[test]
     fn hash_round_trip() {
         assert_eq!(
-            parse_hash("#1,2,3&year=1500&points=cities,quakes"),
+            parse_ids("#1,2,3&year=1500&points=cities,quakes", "points"),
             ["cities", "quakes"]
         );
-        assert_eq!(parse_hash("#1,2,3&points=a,,a,<x>,b"), ["a", "b"]);
-        assert!(parse_hash("#1,2,3").is_empty());
-        assert!(parse_hash("#1,2,3&points=").is_empty());
-        assert!(parse_hash("#points=a").is_empty(), "the view comes first");
-        assert_eq!(format_hash(&["a", "b"]), "&points=a,b");
-        assert_eq!(format_hash(&[]), "");
+        assert_eq!(parse_ids("#1,2,3&points=a,,a,<x>,b", "points"), ["a", "b"]);
+        assert!(parse_ids("#1,2,3", "points").is_empty());
+        assert_eq!(parse_ids("#1,2,3&lines=roads&points=x", "lines"), ["roads"]);
+        assert!(parse_ids("#1,2,3&points=", "points").is_empty());
+        assert!(
+            parse_ids("#points=a", "points").is_empty(),
+            "the view comes first"
+        );
+        assert_eq!(format_ids("points", &["a", "b"]), "&points=a,b");
+        assert_eq!(format_ids("lines", &[]), "");
         assert_eq!(
-            parse_hash(&format!("#0,0,1{}", format_hash(&["x1"]))),
+            parse_ids(
+                &format!("#0,0,1{}", format_ids("points", &["x1"])),
+                "points"
+            ),
             ["x1"]
         );
     }
@@ -638,7 +647,10 @@ mod tests {
     #[test]
     fn catalog_ids_are_unique_and_hash_safe() {
         for (i, e) in CATALOG.iter().enumerate() {
-            assert_eq!(parse_hash(&format!("#0,0,1&points={}", e.id)), [e.id]);
+            assert_eq!(
+                parse_ids(&format!("#0,0,1&points={}", e.id), "points"),
+                [e.id]
+            );
             assert!(CATALOG[..i].iter().all(|o| o.id != e.id));
             assert!(!e.colors.is_empty());
         }
