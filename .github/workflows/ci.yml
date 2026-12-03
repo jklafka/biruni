@@ -70,6 +70,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install NumPy and Pillow (for the warp and raster script tests)
+        run: python -m pip install --quiet numpy Pillow
       - name: Generated data matches data-src/
         run: scripts/check-data.sh
 

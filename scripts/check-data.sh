@@ -18,6 +18,7 @@ python3 scripts/test_data_sources.py > /dev/null 2>&1 || { python3 scripts/test_
 python3 scripts/test_validate_data.py > /dev/null 2>&1 || { python3 scripts/test_validate_data.py; exit 1; }
 python3 scripts/test_publish_data.py > /dev/null 2>&1 || { python3 scripts/test_publish_data.py; exit 1; }
 python3 scripts/test_tile_pack.py > /dev/null 2>&1 || { python3 scripts/test_tile_pack.py; exit 1; }
+python3 scripts/test_old_maps.py > /dev/null 2>&1 || { python3 scripts/test_old_maps.py; exit 1; }
 python3 scripts/test_convert_stars.py > /dev/null 2>&1 || { python3 scripts/test_convert_stars.py; exit 1; }
 python3 scripts/test_convert_constellations.py > /dev/null 2>&1 || { python3 scripts/test_convert_constellations.py; exit 1; }
 python3 scripts/test_fetch_space.py > /dev/null 2>&1 || { python3 scripts/test_fetch_space.py; exit 1; }
@@ -67,11 +68,18 @@ try:
     v.check_tilesets(open("assets/data/tilesets.json", "rb").read())
 except v.Bad as e:
     sys.exit(f"assets/data/tilesets.json: {e}")' || drift+=("tilesets.json (invalid, see above)")
+# The historical map packs (scripts/make_old_maps.py), the same way.
+python3 -c 'import sys; sys.path.insert(0, "scripts"); import validate_data as v
+try:
+    v.check_old_maps(open("assets/data/old_maps.json", "rb").read())
+except v.Bad as e:
+    sys.exit(f"assets/data/old_maps.json: {e}")' || drift+=("old_maps.json (invalid, see above)")
 
 for f in assets/data/*; do
   name="$(basename "$f")"
   is_external "$name" && continue
   [ "$name" = tilesets.json ] && continue
+  [ "$name" = old_maps.json ] && continue
   [ "$name" = stars.bin ] && continue
   [ "$name" = constellations.bin ] && continue
   [ "$name" = space.bin ] && continue
