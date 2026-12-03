@@ -256,6 +256,28 @@ class Sources(unittest.TestCase):
         world["geo_mask"][0][1] = 103
         self.assertEqual(mo.catalog_entry(world, "x", b"", 3)["bounds"], [-185, -53, 140, 90])
 
+    def test_pin_failure_leaves_no_placeholder(self):
+        import json
+        import tempfile
+        from unittest import mock
+
+        import data_sources
+        with tempfile.TemporaryDirectory() as d:
+            src, lock = os.path.join(d, "maps.json"), os.path.join(d, "lock.json")
+            with open(src, "wb") as f:
+                f.write(mo.sources_text({"maps": [made_up_map(0, -10, 20, 10)]}).encode())
+            with open(lock, "wb") as f:
+                f.write(data_sources.dump_lock({"version": 1, "sources": []}))
+
+            def broken(*a, **k):
+                raise OSError("HTTP Error 400")
+            with mock.patch.object(data_sources, "bump", broken), \
+                    mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as e:
+                mo.pin([], path=src, lock=lock)
+            self.assertIn("0123456789abcdef", str(e.exception.code))
+            with open(lock, "rb") as f:
+                self.assertEqual(json.load(f)["sources"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
