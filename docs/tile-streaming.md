@@ -255,7 +255,39 @@ around it:
   independent of the network. New views: Satellite at close zoom over the
   Alps (sharp), across the seam, and context restore with tiles.
 
+## Historical map packs
+
+The old map overlays (`maps-iey`) use the same packs, one per map, built by
+`scripts/make_old_maps.py` and listed in `assets/data/old_maps.json`
+(title, date, author, bounds, source and credit with each pack's fields).
+They differ from the image layers' packs:
+
+- **No base picture.** A map is drawn only where it has tiles, so its pack
+  starts at level 0 (a 512×256 world) rather than 3, and a whole-globe view
+  still has something to show.
+- **Sparse and transparent.** Only the tiles the map covers are stored;
+  every other directory entry has length 0. Tiles are RGBA WebP, transparent
+  outside the map's border.
+- **Warped, not cut.** Each map comes from one scan in the David Rumsey Map
+  Collection (pinned in the lockfile as an IIIF request at the width the map
+  needs) and its Allmaps georeferencing (control points, border and
+  transformation; committed in `data-src/old_maps.json`). As Allmaps does,
+  the control points are projected to Web Mercator and a transform from that
+  plane to scan pixels is fitted (polynomial of order 1 to 3, Helmert or
+  thin-plate spline). Each texel is lon/lat → Mercator → scan pixel, sampled
+  bilinearly from the scan reduced by halves to about the level's
+  resolution. A map that runs past ±180° is also tried at lon ± 360°.
+- **Levels.** The deepest level `M` is the one that upsamples the scan by
+  at most 1.25×, capped at 7; a world map at a few thousand pixels gets 3,
+  a regional map 6 or 7.
+
+The renderer for them (opacity, picker, the year panel link) is
+`maps-iey.3`.
+
 ## Follow-ups
+
+- A sparse directory format: an old map's pack carries the full directory of
+  its levels (262 KB at level 7) though it uses a few percent of it.
 
 - Terrain stops at level 4 (Natural Earth 1:50m). Natural Earth's 1:10m
   rasters (21600 wide) would give level 5.

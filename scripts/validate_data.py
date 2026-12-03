@@ -23,8 +23,9 @@ Checks, one line per problem on stderr, exit status 1 if there are any:
             scripts/convert_constellations.py), .tsv (UTF-8,
             dated points points_*.tsv decoded by scripts/dated_points.py,
             header line, column count, lat/lon in range, at least one row) and
-            .webp (RIFF header, dimensions) and tilesets.json (the tile pack
-            list, see check_tilesets). Unknown extensions fail, so a new data
+            .webp (RIFF header, dimensions), tilesets.json (the tile pack
+            list, see check_tilesets) and old_maps.json (the historical map
+            packs, see check_old_maps). Unknown extensions fail, so a new data
             type must add a rule here.
   shrink    with --baseline (another built data dir, such as the published
             one), a file (by manifest name) may not disappear or lose more
@@ -359,6 +360,29 @@ TILE_SIZE = 256
 MAX_TILE_LEVEL = 10  # scripts/tile_pack.py MAX_LEVEL
 
 
+def check_pack(where, t):
+    """The tile pack fields of a tilesets.json or old_maps.json entry."""
+    sha = t["sha256"]
+    if not (isinstance(sha, str) and len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)):
+        raise Bad(f"{where}: sha256 is not 64 lowercase hex digits")
+    url = t["url"]
+    if not (isinstance(url, str) and url.startswith("https://") and url.endswith(".tiles")):
+        raise Bad(f"{where}: url must be https and end in .tiles")
+    if f".{sha[:HASH_LEN]}.tiles" not in url.rsplit("/", 1)[-1]:
+        raise Bad(f"{where}: the url's file name does not carry the sha256 prefix")
+    lo, hi = t["min_level"], t["max_level"]
+    ints = (lo, hi, t["size"], t["tile_size"])
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in ints):
+        raise Bad(f"{where}: levels, size and tile_size must be integers")
+    if not 0 <= lo <= hi <= MAX_TILE_LEVEL:
+        raise Bad(f"{where}: bad levels {lo}..{hi}")
+    if t["tile_size"] != TILE_SIZE or t["format"] != "webp":
+        raise Bad(f"{where}: want {TILE_SIZE}px WebP tiles")
+    directory = 16 + 8 * sum(2 ** (2 * z + 1) for z in range(lo, hi + 1))
+    if t["size"] <= directory:
+        raise Bad(f"{where}: size {t['size']} is not more than the directory ({directory} bytes)")
+
+
 def check_tilesets(data):
     """tilesets.json: the tile packs the app streams (docs/tile-streaming.md).
     An empty list is fine, so it returns None (no feature count): dropping
@@ -383,25 +407,58 @@ def check_tilesets(data):
         if t["layer"] in seen:
             raise Bad(f"{where}: second tileset for {t['layer']!r}")
         seen.add(t["layer"])
-        sha = t["sha256"]
-        if not (isinstance(sha, str) and len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)):
-            raise Bad(f"{where}: sha256 is not 64 lowercase hex digits")
-        url = t["url"]
-        if not (isinstance(url, str) and url.startswith("https://") and url.endswith(".tiles")):
-            raise Bad(f"{where}: url must be https and end in .tiles")
-        if f".{sha[:HASH_LEN]}.tiles" not in url.rsplit("/", 1)[-1]:
-            raise Bad(f"{where}: the url's file name does not carry the sha256 prefix")
-        lo, hi = t["min_level"], t["max_level"]
-        ints = (lo, hi, t["size"], t["tile_size"])
-        if not all(isinstance(v, int) and not isinstance(v, bool) for v in ints):
-            raise Bad(f"{where}: levels, size and tile_size must be integers")
-        if not 0 <= lo <= hi <= MAX_TILE_LEVEL:
-            raise Bad(f"{where}: bad levels {lo}..{hi}")
-        if t["tile_size"] != TILE_SIZE or t["format"] != "webp":
-            raise Bad(f"{where}: want {TILE_SIZE}px WebP tiles")
-        directory = 16 + 8 * sum(2 ** (2 * z + 1) for z in range(lo, hi + 1))
-        if t["size"] <= directory:
-            raise Bad(f"{where}: size {t['size']} is not more than the directory ({directory} bytes)")
+        check_pack(where, t)
+    return None
+
+
+OLD_MAP_KEYS = {"id", "title", "date", "author", "bounds", "url", "sha256", "size", "min_level",
+                "max_level", "tile_size", "format", "source", "georeference", "license", "credit"}
+
+
+def check_old_maps(data):
+    """old_maps.json: the georeferenced historical maps, one tile pack each
+    (scripts/make_old_maps.py). An empty list is fine, so it returns None."""
+    try:
+        doc = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise Bad("not valid JSON") from None
+    if not isinstance(doc, dict) or set(doc) != {"version", "maps"}:
+        raise Bad("want an object with exactly 'version' and 'maps'")
+    if doc["version"] != 1:
+        raise Bad(f"unsupported version {doc['version']!r}")
+    if not isinstance(doc["maps"], list):
+        raise Bad("'maps' is not a list")
+    seen = set()
+    for i, m in enumerate(doc["maps"]):
+        where = f"map {i}"
+        if not isinstance(m, dict) or set(m) != OLD_MAP_KEYS:
+            raise Bad(f"{where}: want exactly the keys {sorted(OLD_MAP_KEYS)}")
+        mid = m["id"]
+        if not (isinstance(mid, str) and len(mid) == 16 and all(c in "0123456789abcdef" for c in mid)):
+            raise Bad(f"{where}: id is not an Allmaps map id (16 hex digits)")
+        if mid in seen:
+            raise Bad(f"{where}: second entry for {mid}")
+        seen.add(mid)
+        where = f"map {mid}"
+        if not (isinstance(m["title"], str) and m["title"].strip()):
+            raise Bad(f"{where}: no title")
+        if m["date"] is not None and not (isinstance(m["date"], int) and not isinstance(m["date"], bool)
+                                          and -3000 <= m["date"] <= 2100):
+            raise Bad(f"{where}: date must be a year or null")
+        if m["author"] is not None and not isinstance(m["author"], str):
+            raise Bad(f"{where}: author must be text or null")
+        b = m["bounds"]
+        if not (isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b)
+                and b[0] < b[2] and -90 <= b[1] < b[3] <= 90 and b[2] - b[0] <= 720 and -400 <= b[0] and b[2] <= 400):
+            raise Bad(f"{where}: bounds must be [west, south, east, north] degrees")
+        if f"/oldmap-{mid}." not in m["url"]:
+            raise Bad(f"{where}: url does not name the map")
+        for k in ("source", "georeference"):
+            if not (isinstance(m[k], str) and m[k].startswith("https://")):
+                raise Bad(f"{where}: {k} must be an https URL")
+        if not (isinstance(m["license"], str) and m["license"] and isinstance(m["credit"], str) and m["credit"]):
+            raise Bad(f"{where}: license and credit are required")
+        check_pack(where, m)
     return None
 
 
@@ -551,6 +608,8 @@ def check_format(name, data):
         return check_webp(name, data)
     if name == "tilesets.json":
         return check_tilesets(data)
+    if name == "old_maps.json":
+        return check_old_maps(data)
     raise Bad(f"unknown file type {ext!r}; add a rule to validate_data.py")
 
 

@@ -474,6 +474,102 @@
       "license": "reba2016"
     },
     {
+      "name": "rumsey-135dfd2d58dc26ec",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~344467~90112435/full/5898,/0/default.jpg",
+      "version": "L'Angleterre Novissima Descriptio Angliae Scotiae et Hiberniae, 5898 px wide",
+      "sha256": "1c49313a5a21e93e30ad8ae311432ec165b9e19f05efc29db0d16880adac3275",
+      "size": 1501022,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-16e9d8fcfcb589bf",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~338552~90106544/full/12158,/0/default.jpg",
+      "version": "Carte générale de la Nouvelle Hollande., 12158 px wide",
+      "sha256": "a19dc8ce10ea2e5c23035a4518b5fc06c130387446c3247de1fbabd2180cfbea",
+      "size": 3378391,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-3c0ca9de53be01f7",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~307755~90077665/full/11382,/0/default.jpg",
+      "version": "Le Canada, 11382 px wide",
+      "sha256": "5df80ba6e1c2a40d71207ba35aa5cb2c4c7efde47ea4e48b3901af05493ff6ff",
+      "size": 3568012,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-47390720c2146b0d",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~248251~5516025/full/10570,/0/default.jpg",
+      "version": "Plate 13 Facsimile Cartography 1492-1867. Verrazano Map, 1529., 10570 px wide",
+      "sha256": "567678aaaf244c79c0c2271dd2f0d34a4825f0f7a2647f6eada9aa13dcf97d82",
+      "size": 3591752,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-51bbe45fd669758a",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~324314~90093519/full/4304,/0/default.jpg",
+      "version": "Italia. Per Gerardum Mercatorem Cum Privilegio, 4304 px wide",
+      "sha256": "31dc4f03746272211fa00bde934a261b28ff08f8c0a0fcb80ca976778238872f",
+      "size": 1182150,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-58b9dfea0f7ba430",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~305312~90075884/full/11075,/0/default.jpg",
+      "version": "Novissima Africæ Descriptio., 11075 px wide",
+      "sha256": "c74045a4f095460c56b5630a93d6f2ac68701a2bf25b14bf898ad99f445a45c4",
+      "size": 3312723,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-5fbded5f102fb271",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~277451~90050581/full/7260,/0/default.jpg",
+      "version": "1. Typys Orbis Terrarum, ad imitationem universalis Gerhardi Mercatoris., 7260 px wide",
+      "sha256": "2bd07aa7fbcea190ff64d30f1bd9dcbe773be19caab3ff59260c1f800f66f631",
+      "size": 2544392,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-630b69b8d700e7f5",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~232188~5509208/full/5532,/0/default.jpg",
+      "version": "Map of India to Illustrate the Progress of the British Dominion from 1791 to 1857, 5532 px wide",
+      "sha256": "75590db67270377bb42227c86af0cf9d37d538248c84e4f05830416f9ab6c5f5",
+      "size": 2248941,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-95dc2cfe42a24455",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~248243~5516022/full/10562,/0/default.jpg",
+      "version": "Plate 10. Facsimile Cartography 1492-1867. La Cosa Map, 1500., 10562 px wide",
+      "sha256": "1e083d7bb78bcc0d2e975f2bcd1d2b2604dd4302668d1d95492fdf7a121d23f3",
+      "size": 4182816,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-9ef73fc7577df66c",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~380541~90146591/full/11760,/0/default.jpg",
+      "version": "China and Japan, 11760 px wide",
+      "sha256": "bff6b4bf48b65f55ec2eeb9a1e1677c4e1f997c1dddc1ae3df8a575e7aac838d",
+      "size": 3908389,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-a94fffab75a5c808",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~34831~1180444/full/5056,/0/default.jpg",
+      "version": "L'Espagne 1027 a 1212., 5056 px wide",
+      "sha256": "b8d1cd4e5c517f5c06dc22ac51dbec0ed2836bc1cd72adf62be5cec240689031",
+      "size": 1885611,
+      "license": "rumsey"
+    },
+    {
+      "name": "rumsey-aff918ea5d666cf5",
+      "url": "https://www.davidrumsey.com/luna/servlet/iiif/RUMSEY~8~1~285388~90058061/full/12130,/0/default.jpg",
+      "version": "A Newe Mape of Tartary., 12130 px wide",
+      "sha256": "92491bb41a1ec75040ed95ea9e34ff0c6e1c694307f78cdf80e5625b9afe4c64",
+      "size": 5844468,
+      "license": "rumsey"
+    },
+    {
       "name": "seshat-polaris-2026",
       "url": "https://raw.githubusercontent.com/Seshat-Global-History-Databank/build_polaris_dataset/55ca5fbc2b563ddbbc1a3413071d4bd243d0a5fa/Polaris2026.xlsx",
       "version": "Polaris 2026 (build_polaris_dataset 55ca5fb)",

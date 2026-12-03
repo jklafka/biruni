@@ -346,6 +346,51 @@ class Validate(unittest.TestCase):
                 files["tilesets.json"] = bad
                 self.assertProblem(self.problems(files), text)
 
+    def test_old_maps(self):
+        sha = "cd" * 32
+        mid = "aff918ea5d666cf5"
+        good = {"id": mid, "title": "A Newe Mape of Tartary", "date": 1626, "author": "John Speed",
+                "bounds": [31.0, -23.0, 105.0, 84.0],
+                "url": f"https://r2.example/files/oldmap-{mid}.{sha[:16]}.tiles",
+                "sha256": sha, "size": 2_000_000, "min_level": 0, "max_level": 6,
+                "tile_size": 256, "format": "webp",
+                "source": "https://www.davidrumsey.com/luna/servlet/iiif/m/RUMSEY~8~1~285388~90058061/manifest",
+                "georeference": f"https://annotations.allmaps.org/maps/{mid}@a3a7b9843e01d543",
+                "license": "CC BY-NC-SA 3.0", "credit": "David Rumsey Map Collection"}
+
+        def doc(*maps, **top):
+            return json.dumps(dict({"version": 1, "maps": list(maps)}, **top)).encode()
+
+        files = self.good()
+        files["old_maps.json"] = doc()
+        self.assertEqual(self.problems(files), [], "an empty list is valid")
+        world = dict(good, id="5fbded5f102fb271", date=None, author=None, bounds=[-185, -53, 140, 89],
+                     url=f"https://r2.example/files/oldmap-5fbded5f102fb271.{sha[:16]}.tiles")
+        files["old_maps.json"] = doc(good, world)
+        self.assertEqual(self.problems(files), [], "dates and authors may be unknown")
+        for bad, text in (
+            (b"[]", "exactly 'version'"),
+            (doc(good, version=2), "unsupported version"),
+            (doc(dict(good, id="xyz")), "Allmaps map id"),
+            (doc(good, good), "second entry"),
+            (doc(dict(good, title=" ")), "no title"),
+            (doc(dict(good, date="1626")), "date"),
+            (doc(dict(good, date=True)), "date"),
+            (doc(dict(good, author=3)), "author"),
+            (doc(dict(good, bounds=[105, -23, 31, 84])), "bounds"),
+            (doc(dict(good, bounds=[0, 0, 1])), "bounds"),
+            (doc(dict(good, bounds=[31, -23, 105, 103])), "bounds"),
+            (doc(dict(good, url=f"https://r2.example/files/oldmap-5fbded5f102fb271.{sha[:16]}.tiles")),
+             "does not name the map"),
+            (doc(dict(good, source="http://example.org")), "source"),
+            (doc(dict(good, license="")), "license"),
+            (doc(dict(good, size=10)), "directory"),
+            (doc({k: v for k, v in good.items() if k != "credit"}), "want exactly the keys"),
+        ):
+            with self.subTest(text):
+                files["old_maps.json"] = bad
+                self.assertProblem(self.problems(files), text)
+
     def test_shrink_beyond_half(self):
         base = self.dir(self.good(), "base")
         small = self.good()

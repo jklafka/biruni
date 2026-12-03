@@ -12,8 +12,8 @@ deploy.yml runs these on pushes to main, around the wrangler upload:
                            "<hashed name><TAB><content type>"
   rewrite DIR BASE_URL     point DIR/manifest.json at BASE_URL/files/<name>
                            (absolute https URLs) and delete DIR/files
-  check-tilesets FILE      check that every tile pack in FILE (tilesets.json)
-                           is served: a range request for its directory gets
+  check-tilesets FILE      check that every tile pack in FILE (tilesets.json
+                           or old_maps.json) is served: a range request for its directory gets
                            206 with CORS, the full size and a header that
                            matches the entry (docs/tile-streaming.md).
                            Retries for about 30 s per pack.
@@ -198,7 +198,8 @@ def check_tilesets(path, tries=6, delay=5):
     import tile_pack
 
     doc = json.loads(Path(path).read_text("utf-8"))
-    for entry in doc["tilesets"]:
+    entries = doc.get("tilesets", []) + doc.get("maps", [])  # tilesets.json or old_maps.json
+    for entry in entries:
         end = tile_pack.header_len(entry["min_level"], entry["max_level"]) - 1
         problems = []
         for attempt in range(tries):
@@ -217,7 +218,7 @@ def check_tilesets(path, tries=6, delay=5):
         if problems:
             raise ValueError(f"{entry['url']}: " + "; ".join(problems))
         print(f"{entry['url']}: served")
-    return len(doc["tilesets"])
+    return len(entries)
 
 
 def main(argv):
