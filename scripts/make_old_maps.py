@@ -495,22 +495,38 @@ def image_url(m, width):
 def pin(ids, path=SOURCES, lock=LOCKFILE):
     import data_sources
 
+    def write_lock(locked):
+        with open(lock, "wb") as f:
+            f.write(data_sources.dump_lock(locked))
+
     doc = load_sources(path)
     maps = [m for m in doc["maps"] if not ids or m["id"] in ids]
+    failed = []
     for m in maps:
         name = source_name(m)
         width = download_width(m, scan_pixels_per_texel(m))
         url = image_url(m, width)
         locked = data_sources.load_lock(lock)
-        if name not in {e["name"] for e in locked["sources"]}:
+        added = name not in {e["name"] for e in locked["sources"]}
+        if added:
             locked["sources"].append({"name": name, "url": url, "version": "", "sha256": "0" * 64,
                                       "size": 0, "license": LICENSE})
             locked["sources"].sort(key=lambda e: e["name"])
-            with open(lock, "wb") as f:
-                f.write(data_sources.dump_lock(locked))
-        data_sources.bump(name, url=url, version=f"{m['title'] or m['id']}, {width} px wide",
-                          lock=lock)
+            write_lock(locked)
+        try:
+            data_sources.bump(name, url=url, version=f"{m['title'] or m['id']}, {width} px wide",
+                              lock=lock)
+        except Exception as e:  # keep going; never leave a placeholder behind
+            print(f"FAILED {name}: {e}", file=sys.stderr)
+            failed.append(m["id"])
+            if added:
+                locked = data_sources.load_lock(lock)
+                locked["sources"] = [s for s in locked["sources"] if s["name"] != name]
+                write_lock(locked)
+            continue
         print(f"pinned {name}: {url}", file=sys.stderr)
+    if failed:
+        sys.exit(f"could not pin {len(failed)} scans: {' '.join(failed)}")
 
 
 def scan_image(m):
