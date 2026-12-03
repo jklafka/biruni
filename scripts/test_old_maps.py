@@ -256,6 +256,30 @@ class Sources(unittest.TestCase):
         world["geo_mask"][0][1] = 103
         self.assertEqual(mo.catalog_entry(world, "x", b"", 3)["bounds"], [-185, -53, 140, 90])
 
+    def test_build_keep_going(self):
+        import json
+        import tempfile
+        from unittest import mock
+
+        good, bad = made_up_map(0, -10, 20, 10), made_up_map(30, -10, 50, 10)
+        bad["id"] = "fedcba9876543210"
+
+        def fake_pack(m, top=None):
+            if m["id"] == bad["id"]:
+                raise OSError("HTTP Error 503: Service Unavailable")
+            return b"pack", 3
+        with tempfile.TemporaryDirectory() as d:
+            src, cat = os.path.join(d, "maps.json"), os.path.join(d, "catalog.json")
+            with open(src, "wb") as f:
+                f.write(mo.sources_text({"maps": [good, bad]}).encode())
+            with mock.patch.object(mo, "pack", fake_pack), mock.patch.object(mo, "CACHE", d), \
+                    mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
+                with self.assertRaises(OSError):
+                    mo.build([], cat, path=src)
+                self.assertEqual(mo.build([], cat, path=src, keep_going=True), [bad["id"]])
+            with open(cat, "rb") as f:
+                self.assertEqual([e["id"] for e in json.load(f)["maps"]], [good["id"]])
+
     def test_pin_failure_leaves_no_placeholder(self):
         import json
         import tempfile

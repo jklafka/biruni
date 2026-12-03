@@ -52,9 +52,9 @@ jobs:
             python scripts/make_tiles.py build "$layer"
           done
           if [ "$OLD_MAPS" = all ]; then
-            python scripts/make_old_maps.py build
+            python scripts/make_old_maps.py build --keep-going
           elif [ -n "$OLD_MAPS" ]; then
-            python scripts/make_old_maps.py build $OLD_MAPS
+            python scripts/make_old_maps.py build --keep-going $OLD_MAPS
           fi
           mkdir -p .data-cache/tiles
           ls -l .data-cache/tiles
