@@ -12,9 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       layers:
+        # No default: GitHub swaps an empty input for the default, so a run for
+        # old maps alone would rebuild every layer.
         description: Space-separated layers to build (imagery night terrain), or nothing
         required: false
-        default: imagery night terrain
+        default: ""
       old_maps:
         description: Historical maps to build (Allmaps ids from data-src/old_maps.json, "all", or nothing)
         required: false
