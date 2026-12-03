@@ -585,14 +585,25 @@ def pack(m, top=None):
     return data, top
 
 
-def build(ids, catalog_path, path=SOURCES):
+def build(ids, catalog_path, path=SOURCES, keep_going=False):
+    """Build the packs of the given maps (all if none) and list them in the
+    catalog. With keep_going, a map whose scan fails to download or warp is
+    skipped and reported, and the rest still go into the catalog."""
     doc = load_sources(path)
     maps = [m for m in doc["maps"] if not ids or m["id"] in ids]
     if ids and len(maps) != len(set(ids)):
         sys.exit("unknown map id")
     cat = load_catalog(catalog_path)
+    failed = []
     for m in maps:
-        data, top = pack(m)
+        try:
+            data, top = pack(m)
+        except Exception as e:
+            if not keep_going:
+                raise
+            print(f"FAILED {m['id']}: {e}", file=sys.stderr)
+            failed.append(m["id"])
+            continue
         name = f"oldmap-{m['id']}.{hashlib.sha256(data).hexdigest()[:16]}.tiles"
         os.makedirs(CACHE, exist_ok=True)
         with open(os.path.join(CACHE, name), "wb") as f:
@@ -602,6 +613,9 @@ def build(ids, catalog_path, path=SOURCES):
         with open(catalog_path, "wb") as f:
             f.write(catalog_text(cat).encode("utf-8"))
         print(f"wrote {name}: {len(data)} bytes, levels {MIN_LEVEL}-{top}")
+    if failed:
+        print(f"skipped {len(failed)} maps, build them again later: {' '.join(failed)}")
+    return failed
 
 
 def main(argv=None):
@@ -615,6 +629,8 @@ def main(argv=None):
     b = sub.add_parser("build")
     b.add_argument("ids", nargs="*")
     b.add_argument("--catalog", default=CATALOG)
+    b.add_argument("--keep-going", action="store_true",
+                   help="skip maps whose scan fails (reported at the end) instead of stopping")
     f = sub.add_parser("fixture")
     f.add_argument("id")
     f.add_argument("out")
@@ -625,7 +641,7 @@ def main(argv=None):
     elif a.cmd == "pin":
         pin(a.ids)
     elif a.cmd == "build":
-        build(a.ids, a.catalog)
+        build(a.ids, a.catalog, keep_going=a.keep_going)
     else:
         m = next((m for m in load_sources()["maps"] if m["id"] == a.id), None)
         if m is None:
