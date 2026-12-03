@@ -84,6 +84,36 @@ class FetchTests(Base):
         with self.assertRaisesRegex(ds.DataSourceError, "size mismatch"):
             ds.fetch_entry(e, str(self.cache))
 
+    def test_transient_failure_is_retried(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        real = ds.download
+        calls = []
+
+        def flaky(url, dest_dir):
+            calls.append(url)
+            if len(calls) == 1:
+                raise TimeoutError("The read operation timed out")
+            return real(url, dest_dir)
+        e = self.file_entry()
+        with mock.patch.object(ds, "download", flaky), mock.patch.object(ds, "RETRY_PAUSE", 0), \
+                mock.patch("sys.stderr", io.StringIO()):
+            path = ds.fetch_entry(e, str(self.cache))
+        self.assertEqual(Path(path).read_bytes(), PAYLOAD)
+        self.assertEqual(len(calls), 2)
+
+        # A client error is not retried.
+        calls.clear()
+
+        def refused(url, dest_dir):
+            calls.append(url)
+            raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
+        with mock.patch.object(ds, "download", refused), mock.patch.object(ds, "RETRY_PAUSE", 0), \
+                mock.patch("sys.stderr", io.StringIO()), self.assertRaises(urllib.error.HTTPError):
+            ds.fetch_entry(self.file_entry(sha256="1" * 64), str(self.cache))
+        self.assertEqual(len(calls), 1)
+
     def test_corrupt_cache_is_replaced(self):
         e = self.file_entry()
         path = Path(ds.fetch_entry(e, str(self.cache)))

@@ -19,6 +19,8 @@ import os
 import re
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -151,6 +153,32 @@ def download(url, dest_dir):
     return tmp, h.hexdigest(), size
 
 
+ATTEMPTS = 3
+RETRY_PAUSE = 30  # seconds, times the attempt number
+
+
+def transient(e):
+    """A timeout, a dropped connection or a server error: worth another try.
+    Client errors (4xx) are not."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code >= 500
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError))
+
+
+def download_retrying(url, dest_dir, attempts=ATTEMPTS, pause=None):
+    """download(), tried again after a pause when the failure is transient
+    (image servers that render on request can be slow to answer)."""
+    pause = RETRY_PAUSE if pause is None else pause
+    for attempt in range(1, attempts + 1):
+        try:
+            return download(url, dest_dir)[0]
+        except Exception as e:
+            if attempt == attempts or not transient(e):
+                raise
+            print(f"  {e}; trying again in {pause * attempt} s", file=sys.stderr)
+            time.sleep(pause * attempt)
+
+
 def cache_path(entry, cache):
     # Keyed by hash, so a bump never serves stale bytes under an old name.
     ext = os.path.splitext(entry["url"].split("?")[0])[1]
@@ -167,7 +195,7 @@ def fetch_entry(entry, cache=DEFAULT_CACHE):
         except DataSourceError:
             os.unlink(dest)
     print(f"downloading {entry['url']}", file=sys.stderr)
-    tmp, _, _ = download(entry["url"], cache)
+    tmp = download_retrying(entry["url"], cache)
     try:
         verify(tmp, entry["sha256"], entry["size"])
     except DataSourceError:
